@@ -1,0 +1,15 @@
+<div style="width: 100%; height: 100%; position: relative; overflow: hidden; background: #E1EFF5; font-family: 'DM Sans', system-ui, sans-serif; color: #192B40; display: flex; flex-direction: column; font-size: 15px; line-height: 1.45">
+
+<header style="padding: 16px 22px 6px; display: flex; align-items: center; gap: 12px; min-height: 68px; flex: none"><a onClick="{{ lk.Settings.back }}" href="{{ lk.Settings.href }}" aria-label="Back" class="t3-press" style="width: 44px; height: 44px; border-radius: 50%; background: #FAFCFD; border: none; display: flex; align-items: center; justify-content: center; color: #192B40; flex: none; box-sizing: border-box; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M15 6l-6 6 6 6"></path></svg></a><span style="flex: 1; text-align: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 17px">How tide works</span><span style="width: 44px; flex: none"></span></header>
+<div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 40px; display: flex; flex-direction: column; gap: 24px">
+  <sc-for list="{{ parts }}" as="p">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; line-height: 1.2; margin: 0">{{ p.title }}</h2>
+      <p style="margin: 0; font-size: 15px; color: #2C4560">{{ p.text }}</p>
+      <sc-if value="{{ p.hasRows }}"><div style="background: #FAFCFD; border-radius: 28px; padding: 4px 16px"><sc-for list="{{ p.rows }}" as="r">
+        <div style="display: flex; justify-content: space-between; gap: 12px; min-height: 52px; align-items: center; border-bottom: 1px solid #E8F1F6"><span style="font-size: 15px; color: #3F5F7D">{{ r.label }}</span><span style="font-size: 15px; font-weight: 600; text-align: right">{{ r.val }}</span></div>
+      </sc-for></div></sc-if>
+    </section>
+  </sc-for>
+</div>
+</div>

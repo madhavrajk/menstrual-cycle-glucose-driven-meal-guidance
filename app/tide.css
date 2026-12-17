@@ -1,0 +1,81 @@
+/* The page around the screens: an outline of the walkthrough, and one screen at a time. Child
+   selectors only, so nothing here reaches inside a screen. */
+body { margin: 0; height: 100vh; overflow: hidden; background: #C9DCE8; color: #192B40; display: grid;
+  grid-template-columns: minmax(290px, 1fr) auto minmax(0, 1fr); align-items: center;
+  font: 15px/1.45 'DM Sans', system-ui, sans-serif; }
+#stage { grid-column: 2; position: relative; margin: 0 76px; }
+#phone, #design { width: 390px; height: 844px; overflow: hidden; border-radius: 44px; background: #E1EFF5;
+  zoom: var(--size, 1); }
+#design, .on-design > #stage > #phone { display: none; }
+.on-design > #stage > #design { display: block; }
+#previous, #next { position: absolute; top: calc(50% - 23px); width: 46px; height: 46px; border: none;
+  border-radius: 50%; background: #FAFCFD; color: #192B40; font: 700 26px/1 'DM Sans', sans-serif; padding: 0 0 4px; }
+#previous { left: -68px; }
+#next { right: -68px; }
+#previous:disabled, #next:disabled { opacity: .35; cursor: default; }
+#guide { grid-column: 1; align-self: center; width: 230px; padding-left: 36px; display: flex;
+  flex-direction: column; gap: 18px; }
+#guide:empty { visibility: hidden; }
+#guide > section > .title { border: none; background: none; padding: 0; text-align: left; display: flex; gap: 10px;
+  color: #3F5F7D; font: 600 14px/1.35 'DM Sans', sans-serif; }
+#guide > section > .title > b { flex: none; width: 12px; }
+#guide > .now > .title { color: #192B40; font-weight: 700; }
+#guide > section > ul { display: none; list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; }
+#guide > .now > ul { display: block; }
+#guide > section > ul > li > button { border: none; background: none; border-radius: 999px; padding: 6px 10px;
+  text-align: left; color: #3F5F7D; font: 500 14px/1.3 'DM Sans', sans-serif; }
+#guide > section > ul > li > button[aria-current] { background: #192B40; color: #FAFCFD; font-weight: 600; }
+#sample { margin: 0; padding-left: 22px; color: #3F5F7D; font-size: 13px; visibility: hidden; }
+.on-design > #guide > #sample { visibility: visible; }
+@media (max-width: 860px) {
+  body { display: flex; justify-content: center; }
+  #guide, #previous, #next { display: none; }
+  #stage { margin: 0; }
+}
+@media (max-width: 480px) { #phone { width: 100vw; height: 100dvh; border-radius: 0; zoom: 1; } }
+h1:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+a{color:#2F5A85}a:hover{color:#192B40}
+.scroll::-webkit-scrollbar{display:none}
+.scroll{scrollbar-width:none}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #192B40;outline-offset:2px}
+input::placeholder{color:#4A6886}
+@keyframes t3Up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes t3Sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes t3Fade{from{opacity:0}to{opacity:1}}
+@keyframes t3Pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}
+@keyframes t3Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes t3Spin{from{transform:rotate(-8deg)}to{transform:rotate(0deg)}}
+@keyframes t3Shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes tideWave{from{transform:translateX(-17px)}to{transform:translateX(0)}}
+@keyframes tideMoon{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.t3-up{animation:t3Up .38s ease-out both}
+.t3-up2{animation:t3Up .38s .08s ease-out both}
+.t3-up3{animation:t3Up .38s .16s ease-out both}
+.t3-fade{animation:t3Fade .25s ease-out both}
+.t3-sheet{animation:t3Sheet .34s cubic-bezier(.2,.8,.2,1) both}
+.t3-pop{animation:t3Pop .45s cubic-bezier(.2,.8,.2,1) both}
+.t3-float{animation:t3Float 5s ease-in-out infinite}
+.t3-spin{animation:t3Spin .6s cubic-bezier(.2,.8,.2,1) both}
+.t3-skel{background:linear-gradient(90deg,#E6F0F6 0,#F7FBFD 60px,#E6F0F6 120px);background-size:400px 100%;animation:t3Shimmer 1.2s linear infinite}
+.tide-wave-front{animation:tideWave 2.4s linear infinite}
+.tide-wave-back{animation:tideWave 3.6s linear infinite reverse}
+.tide-moon{animation:tideMoon 3s ease-in-out infinite}
+.t3-press{transition:transform .12s ease, background .2s ease, color .2s ease, box-shadow .2s ease}
+.t3-press:active{transform:scale(.97)}
+@keyframes t4Drift{0%,100%{border-radius:46% 54% 52% 48%/50% 45% 55% 50%;transform:rotate(0deg)}50%{border-radius:53% 47% 45% 55%/47% 55% 45% 53%;transform:rotate(6deg)}}
+@keyframes t4Wheel{from{transform:rotate(-14deg) scale(.96);opacity:.4}to{transform:none;opacity:1}}
+@keyframes t4Bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.t4-drift{animation:t4Drift 14s ease-in-out infinite}
+.t4-wheel{animation:t4Wheel .9s cubic-bezier(.2,.8,.2,1) both}
+.t4-bob{animation:t4Bob 3.2s ease-in-out infinite}
+.t4-link{color:#2F5A85;font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+@keyframes ripeSpin{to{transform:rotate(360deg)}}
+@keyframes ripeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ripeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tide-spin{animation:ripeSpin 18s linear infinite}
+.tide-bob{animation:ripeBob 3.2s ease-in-out infinite}
+.tide-in{animation:ripeIn .45s ease-out both}

@@ -1,0 +1,76 @@
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E1EFF5; font-family: 'DM Sans', system-ui, sans-serif; color: #192B40; display: flex; flex-direction: column; font-size: 15px; line-height: 1.45">
+
+<header style="padding: 16px 22px 6px; display: flex; align-items: center; gap: 12px; min-height: 68px; flex: none"><a onClick="{{ lk.Cycle.back }}" href="{{ lk.Cycle.href }}" aria-label="Back" class="t3-press" style="width: 44px; height: 44px; border-radius: 50%; background: #FAFCFD; border: none; display: flex; align-items: center; justify-content: center; color: #192B40; flex: none; box-sizing: border-box; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M15 6l-6 6 6 6"></path></svg></a><span style="flex: 1"></span></header>
+<div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 0 40px; display: flex; flex-direction: column; gap: 34px">
+  <section class="t3-up" style="padding: 4px 24px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">Your weekly rhythm</span>
+        <span key="{{ wk }}" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em">{{ range }}</span>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <button onClick="{{ older }}" aria-label="Previous week" disabled="{{ olderOff }}" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FAFCFD; color: #192B40; display: flex; align-items: center; justify-content: center; padding: 0; opacity: {{ olderOp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <button onClick="{{ newer }}" aria-label="Next week" disabled="{{ newerOff }}" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FAFCFD; color: #192B40; display: flex; align-items: center; justify-content: center; padding: 0; opacity: {{ newerOp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+    </div>
+    <h1 key="{{ wk }}" class="t3-up" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.04em; line-height: 1; margin: 0">{{ headline }}</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #2C4560">{{ intro }}</p>
+  </section>
+
+  <section style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px" aria-label="Your week through your cycle">
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px">
+      <sc-for list="{{ spans }}" as="s" hint-placeholder-count="3">
+        <span style="grid-column: span {{ s.n }}; font-size: 12px; font-weight: 700; color: #2C4560; display: flex; align-items: center; gap: 5px; padding-left: 4px; white-space: nowrap; overflow: hidden"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ s.mark }}; flex: none"></span>{{ s.label }}</span>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <button onClick="{{ d.pick }}" aria-pressed="{{ d.pressed }}" aria-label="{{ d.label }}" class="t3-press" style="min-height: 150px; border-radius: {{ d.radius }}; border: none; background: {{ d.fill }}; box-shadow: {{ d.ring }}; color: #192B40; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 8px">
+          <span style="display: flex; flex-direction: column; align-items: center; line-height: 1.1"><span style="font-size: 12px; font-weight: 600">{{ d.wd }}</span><span style="font-size: 18px; font-weight: 800; font-family: 'Bricolage Grotesque', sans-serif">{{ d.num }}</span></span>
+          <span aria-hidden="true" style="width: 14px; height: {{ d.eh }}px; border-radius: 7px; background: {{ d.ec }}; transition: height .4s"></span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #3F5F7D; padding: 0 4px"><span>Bars show energy from your check-ins</span><span>Tap a day</span></div>
+    <p aria-live="polite" style="margin: 4px 0 0; font-size: 15px; color: #192B40; padding: 0 4px">{{ dayNote }}</p>
+  </section>
+
+  <section style="padding: 0 24px; display: flex; flex-direction: column; gap: 8px" aria-label="How you felt">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; line-height: 1.2; margin: 0">How you felt</h2>
+    <p style="margin: 0; font-size: 15px; color: #2C4560">{{ energyText }}</p>
+    <p style="margin: 0; font-size: 15px; color: #2C4560">Noted: {{ symLine }}</p>
+  </section>
+
+  <section style="padding: 22px 24px 0; border-top: 1px solid #C9DDEA; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px" aria-label="Sleep and glucose">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">Sleep</span>
+      <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; letter-spacing: -0.03em; line-height: 1">{{ sleepAvg }}</span>
+      <span style="font-size: 14px; color: #2C4560">{{ sleepText }}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">Glucose</span>
+      <svg width="140" height="34" viewBox="0 0 140 34" aria-hidden="true" style="display: block"><path d="{{ spark }}" fill="none" stroke="#192B40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span style="font-size: 14px; color: #2C4560">{{ glucoseText }}</span>
+    </div>
+  </section>
+
+  <section style="padding: 22px 24px 0; border-top: 1px solid #C9DDEA; margin: 0 0; display: flex; flex-direction: column; gap: 14px" aria-label="Meals">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; line-height: 1.2; margin: 0">What you enjoyed</h2>
+    <div style="display: flex; gap: 10px">
+      <sc-for list="{{ favs }}" as="f" hint-placeholder-count="3">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center"><img src="{{ f.img }}" alt="" style="width: 84px; height: 84px; display: block"><span style="font-size: 13px; font-weight: 700; line-height: 1.25">{{ f.name }}</span></div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 15px; color: #2C4560">{{ mealText }}</p>
+  </section>
+
+  <section style="margin: 0 24px; padding: 22px 0 0; border-top: 4px solid {{ nextFill }}; display: flex; flex-direction: column; gap: 14px" aria-label="For the week ahead">
+    <span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">For the week ahead</span>
+    <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px; line-height: 1.3">{{ takeaway }}</p>
+    <button onClick="{{ addPlan }}" class="t3-press" style="min-height: 54px; border-radius: 999px; border: none; background: #86BDF4; color: #192B40; font-size: 16px; font-weight: 700; box-shadow: 0 3px 0 #192B40; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 22px; box-sizing: border-box; background: {{ planBg }}; color: {{ planFg }}">{{ planLabel }}</button>
+  </section>
+
+  <p style="margin: 0 24px; font-size: 13px; color: #3F5F7D">These are observations from your own data, not causes or diagnoses. Wearable and glucose data in this prototype are simulated.</p>
+</div>
+
+</div>

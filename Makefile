@@ -2,7 +2,8 @@
 #   make baselines              real data under MCPHASES_HOME
 #   make baselines SYNTHETIC=1  synthetic data in data/synthetic/
 
-PY ?= python
+# The active environment's python, or else the venv the README sets up.
+PY ?= $(shell command -v python || echo $(HOME)/.venvs/meal-guidance/bin/python)
 
 ifdef SYNTHETIC
 FLAG := --synthetic
@@ -13,7 +14,7 @@ endif
 STEP1_HOME = $(shell $(PY) -c "from mealguide import paths; print(paths.HOME)")
 STEP1 = "$(CURDIR)/scripts/step1_data"
 
-.PHONY: setup data synthetic step1 cgm features baselines model shap forecast fdc nutrition coverage plan evaluate rescore test lint
+.PHONY: setup data synthetic step1 cgm features baselines model shap forecast fdc nutrition coverage plan evaluate rescore app test lint
 
 setup:
 	$(PY) -m pip install -r requirements.txt
@@ -88,6 +89,10 @@ evaluate:
 	$(PY) -m mealguide.guidance.evaluate $(if $(LIMIT),--limit $(LIMIT)) $(if $(MODES),--modes $(MODES))
 rescore:
 	$(PY) -m mealguide.guidance.evaluate --rescore
+
+# The tide app, on this computer and synthetic data only (see app/README.md)
+app:
+	$(PY) -m mealguide.app.server $(if $(PORT),--port $(PORT))
 
 test:
 	$(PY) -m pytest -q

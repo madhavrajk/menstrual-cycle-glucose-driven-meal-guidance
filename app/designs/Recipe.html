@@ -1,0 +1,137 @@
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E1EFF5; font-family: 'DM Sans', system-ui, sans-serif; color: #192B40; display: flex; flex-direction: column; font-size: 15px; line-height: 1.45">
+
+<div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 60px">
+  <div style="position: relative; height: 318px; background: #B6D9F5; overflow: hidden; flex: none">
+    <span class="t4-drift" aria-hidden="true" style="position: absolute; left: 60px; top: 20px; width: 290px; height: 270px; background: #86BDF4; opacity: .55"></span>
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" class="t4-bob" style="position: absolute; right: 30px; top: 70px"><circle cx="32" cy="32" r="18" fill="#FAFCFD"></circle><circle cx="40" cy="26" r="16" fill="#B6D9F5"></circle></svg>
+    <div style="position: absolute; left: 20px; right: 20px; top: 16px; display: flex; justify-content: space-between; z-index: 2">
+      <a onClick="{{ lk.Meals.back }}" href="{{ lk.Meals.href }}" aria-label="Back to meals" class="t3-press" style="width: 44px; height: 44px; border-radius: 50%; background: #FAFCFD; border: none; display: flex; align-items: center; justify-content: center; color: #192B40; flex: none; box-sizing: border-box; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M15 6l-6 6 6 6"></path></svg></a>
+      <button onClick="{{ toggleSave }}" aria-pressed="{{ savedP }}" aria-label="{{ saveLabel }}" class="t3-press" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FAFCFD; color: {{ saveFg }}; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="{{ heartFill }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+      </button>
+    </div>
+    <img class="t3-float" key="{{ key }}" src="{{ img }}" alt="{{ name }}" style="position: absolute; left: 45px; top: 34px; width: 300px; height: 300px; display: block">
+    <div style="position: absolute; left: 0; right: 0; bottom: -1px"><svg width="390" height="30" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="display: block; width: 100%; flex: none; "><path d="M0 16 C 65 33, 130 0, 195 15 S 325 1, 390 13 V 30 H 0 Z" fill="#E1EFF5"></path></svg></div>
+  </div>
+
+  <div style="padding: 6px 24px 0; display: flex; flex-direction: column; gap: 30px">
+    <section class="t3-up" style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">{{ slotLine }}</span>
+      <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 36px; letter-spacing: -0.045em; line-height: 1.02; margin: 0; font-size: 34px">{{ name }}</h1>
+      <p style="margin: 0; font-size: 15px; color: #3F5F7D">{{ mins }} min, serves {{ servings }}, {{ tagLine }}</p>
+      <div style="display: flex; gap: 18px; align-items: center; margin-top: 8px">
+        <button onClick="{{ openLog }}" class="t3-press" style="min-height: 54px; border-radius: 999px; border: none; background: #86BDF4; color: #192B40; font-size: 16px; font-weight: 700; box-shadow: 0 3px 0 #192B40; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 22px; box-sizing: border-box; flex: 1; background: {{ logBg }}">{{ logLabel }}</button>
+        <button onClick="{{ openSwap }}" class="t4-link" style="border: none; background: transparent; padding: 0; min-height: 44px; font-size: 16px">Swap</button>
+      </div>
+    </section>
+
+    <section aria-label="Why this is on your plate" style="display: flex; gap: 14px; align-items: flex-start">
+      <span aria-hidden="true" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: .8; color: #86BDF4; flex: none">“</span>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.35; letter-spacing: -0.015em">{{ why }}</p>
+        <button onClick="{{ openWhy }}" class="t4-link" style="align-self: flex-start; border: none; background: transparent; padding: 0; min-height: 40px; font-size: 15px">Why this?</button>
+      </div>
+    </section>
+
+    <section aria-label="Ingredients" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.03em; line-height: 1.12; margin: 0">Ingredients</h2>
+        <div style="display: flex; align-items: center; gap: 2px">
+          <button onClick="{{ less }}" aria-label="Fewer servings" class="t3-press" style="width: 40px; height: 40px; border-radius: 50%; border: none; background: #FAFCFD; color: #192B40; font-size: 20px; font-weight: 700; padding: 0">−</button>
+          <span aria-live="polite" style="min-width: 76px; text-align: center; font-size: 15px; font-weight: 700">{{ servingsLabel }}</span>
+          <button onClick="{{ more }}" aria-label="More servings" class="t3-press" style="width: 40px; height: 40px; border-radius: 50%; border: none; background: #FAFCFD; color: #192B40; font-size: 20px; font-weight: 700; padding: 0">+</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{ ing }}" as="i" hint-placeholder-count="8">
+          <button onClick="{{ i.toggle }}" role="checkbox" aria-checked="{{ i.checked }}" style="width: 100%; display: flex; align-items: baseline; gap: 12px; min-height: 48px; border: none; border-bottom: 1px dashed #A9C3D6; background: transparent; padding: 12px 0 10px; color: #192B40; text-align: left">
+            <span style="width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid {{ i.box }}; background: {{ i.fill }}; flex: none; align-self: center; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FAFCFD" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M5 12l5 5 9-10"></path></svg></span>
+            <span style="flex: 1; font-size: 16px; color: {{ i.fg }}; text-decoration: {{ i.strike }}">{{ i.name }}</span>
+            <span style="font-size: 15px; font-weight: 700; color: {{ i.fg }}; white-space: nowrap">{{ i.amt }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <p style="margin: 6px 0 0; font-size: 13px; color: #3F5F7D">Tick what you have. The rest goes on your list.</p>
+      <button onClick="{{ addList }}" class="t3-press" style="min-height: 54px; border-radius: 999px; border: none; background: #FAFCFD; color: #192B40; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 20px; box-sizing: border-box; margin-top: 8px; background: {{ listBg }}">{{ listLabel }}</button>
+      <sc-if value="{{ listAdded }}" hint-placeholder-val="{{ false }}"><a onClick="{{ lk.Grocery.go }}" href="{{ lk.Grocery.href }}" class="t4-link" style="align-self: center; font-size: 15px; min-height: 44px; display: flex; align-items: center">Open grocery list</a></sc-if>
+    </section>
+
+    <section aria-label="Steps" style="display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.03em; line-height: 1.12; margin: 0">Steps</h2><span style="font-size: 14px; color: #3F5F7D">{{ doneLabel }}</span></div>
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+        <button onClick="{{ s.toggle }}" aria-pressed="{{ s.pressed }}" class="t3-press" style="text-align: left; display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border: none; background: transparent; color: #192B40">
+          <span style="width: 40px; flex: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 36px; line-height: .9; letter-spacing: -0.04em; color: {{ s.num }}">{{ s.n }}</span>
+          <span style="font-size: 16px; line-height: 1.55; text-decoration: {{ s.strike }}; color: {{ s.fg }}">{{ s.text }}</span>
+        </button>
+      </sc-for>
+      <p style="margin: 10px 0 0; font-size: 13px; color: #3F5F7D">Nutrition details from USDA FoodData Central. Sample data in this prototype.</p>
+    </section>
+  </div>
+</div>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div class="t3-up" role="status" style="position: absolute; left: 20px; right: 20px; bottom: 28px; z-index: 6; background: #192B40; color: #FAFCFD; border-radius: 18px; padding: 14px 16px; font-size: 15px; display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FAFCFD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M5 12l5 5 9-10"></path></svg><span style="flex: 1">{{ toast }}</span><a onClick="{{ lk.Diary.go }}" href="{{ lk.Diary.href }}" style="color: #B6D9F5; font-weight: 700; text-decoration: none; min-height: 44px; display: flex; align-items: center">Diary</a></div>
+</sc-if>
+
+<sc-if value="{{ logOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end" role="dialog" aria-modal="true" aria-label="Log this meal">
+    <button onClick="{{ closeLog }}" aria-label="Close" class="t3-fade" style="position: absolute; inset: 0; background: rgba(25,43,64,.32); border: none; padding: 0; width: 100%; height: 100%"></button>
+    <div class="t3-sheet" style="position: relative; background: #FAFCFD; border-radius: 32px 32px 0 0; padding: 12px 22px 30px; max-height: 86%; display: flex; flex-direction: column; gap: 14px">
+      <span aria-hidden="true" style="width: 40px; height: 5px; border-radius: 999px; background: #C9DDEA; align-self: center; flex: none"></span>
+      <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.03em; line-height: 1.12; margin: 0">Log {{ short }}</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">When</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ whenOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" class="t3-press" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: none; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 600">{{ o.label }}</button></sc-for></div></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">How much</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ portionOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" class="t3-press" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: none; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 600">{{ o.label }}</button></sc-for></div></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">How did it feel? Optional</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ feelOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" class="t3-press" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: none; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 600">{{ o.label }}</button></sc-for></div></div>
+      <button onClick="{{ saveLog }}" class="t3-press" style="min-height: 54px; border-radius: 999px; border: none; background: #86BDF4; color: #192B40; font-size: 16px; font-weight: 700; box-shadow: 0 3px 0 #192B40; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 22px; box-sizing: border-box">Add to diary</button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ swapOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end" role="dialog" aria-modal="true" aria-label="Swap this meal">
+    <button onClick="{{ closeSwap }}" aria-label="Close" class="t3-fade" style="position: absolute; inset: 0; background: rgba(25,43,64,.32); border: none; padding: 0; width: 100%; height: 100%"></button>
+    <div class="t3-sheet" style="position: relative; background: #FAFCFD; border-radius: 32px 32px 0 0; padding: 12px 22px 30px; max-height: 86%; display: flex; flex-direction: column; gap: 14px">
+      <span aria-hidden="true" style="width: 40px; height: 5px; border-radius: 999px; background: #C9DDEA; align-self: center; flex: none"></span>
+      <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.03em; line-height: 1.12; margin: 0">Swap for something else</h2>
+      <sc-for list="{{ alts }}" as="a" hint-placeholder-count="3">
+        <button onClick="{{ a.pick }}" class="t3-press" style="text-align: left; display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 20px; border: none; background: #EAF3F8; color: #192B40">
+          <img src="{{ a.img }}" alt="" style="width: 72px; height: 72px; display: block; flex: none">
+          <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 700; color: #3F5F7D">{{ a.mins }} min</span><span style="font-size: 16px; font-weight: 700">{{ a.name }}</span><span style="font-size: 14px; color: #2C4560">{{ a.why }}</span></span>
+        </button>
+      </sc-for>
+      <a onClick="{{ lk.Meals.go }}" href="{{ lk.Meals.href }}" class="t4-link" style="align-self: center; font-size: 15px; min-height: 44px; display: flex; align-items: center">More options with filters</a>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ whyOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end" role="dialog" aria-modal="true" aria-label="Why am I seeing this?">
+    <button onClick="{{ closeWhy }}" aria-label="Close" class="t3-fade" style="position: absolute; inset: 0; background: rgba(25,43,64,.32); border: none; padding: 0; width: 100%; height: 100%"></button>
+    <div class="t3-sheet" style="position: relative; background: #FAFCFD; border-radius: 32px 32px 0 0; padding: 12px 22px 30px; max-height: 86%; display: flex; flex-direction: column; gap: 14px">
+      <span aria-hidden="true" style="width: 40px; height: 5px; border-radius: 999px; background: #C9DDEA; align-self: center; flex: none"></span>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">Why you're seeing this</span><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.03em; line-height: 1.12; margin: 0">{{ whyTitle }}</h2></div>
+        <button onClick="{{ closeWhy }}" aria-label="Close" class="t3-press" style="width: 44px; height: 44px; border-radius: 50%; background: #FAFCFD; border: none; display: flex; align-items: center; justify-content: center; color: #192B40; flex: none; box-sizing: border-box; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div class="scroll" style="overflow-y: auto; display: flex; flex-direction: column; margin: 0 -4px; padding: 0 4px">
+        <sc-for list="{{ whyItems }}" as="w" hint-placeholder-count="5">
+          <div style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E2EDF3">
+            <span style="width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; flex: none; background: {{ w.dot }}; border: 2px {{ w.dotStyle }} {{ w.dotBorder }}; box-sizing: border-box"></span>
+            <div style="display: flex; flex-direction: column; gap: 3px; flex: 1">
+              <span style="font-size: 12px; font-weight: 700; color: {{ w.kindColor }}">{{ w.kind }}</span>
+              <span style="font-size: 16px; font-weight: 700">{{ w.title }}</span>
+              <span style="font-size: 15px; color: #2C4560">{{ w.text }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #3F5F7D">Everyday guidance, not medical advice.</p>
+    </div>
+  </div>
+</sc-if>
+
+
+</div>
