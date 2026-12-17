@@ -2,14 +2,13 @@
 
 Tide is our cycle-aware nutrition prototype. We use four personas to show how the app should behave when the data behind it is rich, partial, irregular or missing.
 
-The personas are **data-informed but synthetic**. Each one is anchored to a group of MCPHASES participant-intervals that share a data-coverage and cycle pattern (a "segment"). We compute aggregate statistics for that segment, then generate a fictional person from those statistics. No persona is a real participant, and no individual record, id, date or time series is copied into the output.
+The personas are **synthetic**. Each one represents a group of MCPHASES participant-intervals that share a data-coverage and cycle pattern (a "segment"). The method below describes how a segment's aggregate statistics can fill in a fictional person's values. No persona is a real participant, and no individual record, id, date or time series is copied into the output.
 
-- [`personas_template.json`](personas_template.json): the authored parts of each persona (names, diet, cooking time, recommended meal, app scenario).
-- [`scripts/build_personas.py`](scripts/build_personas.py): reads the processed MCPHASES outputs, builds the segments, and writes `personas.json` (the personas the prototype uses) and `data/processed/persona_segments.csv` (segment-level aggregates only).
+**What's in this repo:** [`personas_template.json`](personas_template.json), the authored version of each persona (names, diet, cooking time, recommended meal, app scenario and example readings). The script that computes the segment statistics and its output aren't included, so every persona value here is an authored example, not a result from the data.
 
-## How the personas are built
+## Method
 
-1. **Start from the cleaned pipeline outputs.** The script uses `coverage_report.csv`, `cycle_summary.csv` and `daily_master_labeled.csv`, plus sleep, resting heart rate and glucose from the original download.
+1. **Start from the cleaned pipeline outputs.** The method uses `coverage_report.csv`, `cycle_summary.csv` and `daily_master_labeled.csv`, plus sleep, resting heart rate and glucose from the original download.
 2. **Summarize each participant-interval first.** Sleep, resting heart rate, glucose, fatigue and cycle length are averaged per person before anything else, so each person counts once.
 3. **Assign each participant-interval to one segment** (the first match wins, so the segments don't overlap):
 
@@ -33,7 +32,7 @@ The personas are **data-informed but synthetic**. Each one is anchored to a grou
 
 ### A note on 2024 cycles
 
-2024 has no recorded menstrual flow, so `cycle_summary.csv` has no 2024 cycles. For segments where flow-based cycles don't exist, the script estimates cycle length from Mira's own phase labels (a cycle starts on the first day of each run of "Menstrual"). These estimates are lower confidence and are counted in `shareCyclesFromMiraLabels` so we can report them honestly.
+2024 has no recorded menstrual flow, so `cycle_summary.csv` has no 2024 cycles. For segments where flow-based cycles don't exist, the method estimates cycle length from Mira's own phase labels (a cycle starts on the first day of each run of "Menstrual"). These estimates are lower confidence and are counted in `shareCyclesFromMiraLabels` so we can report them honestly.
 
 ## Why these four
 
@@ -47,7 +46,7 @@ While preparing MCPHASES we found a few things that shaped the app:
 
 ## The personas
 
-Data-informed values are filled in by the script. The ones below are the authored defaults used if a segment is suppressed.
+The numbers below are the authored defaults. "Segment median", "segment fatigue" and "percentile window" mark the values the method would replace with segment statistics.
 
 | | Maya Chen | Nina Patel | Alex Morgan | Sophie Williams |
 |---|---|---|---|---|
@@ -84,13 +83,3 @@ No cycle boundaries could be found. Tide shows onboarding, explains how estimate
 4. Phases are estimates, with an explanation of what they're based on.
 5. Diet and allergies come first in every meal suggestion.
 6. No medical claims. Tide gives general food guidance and doesn't diagnose anything.
-
-## Reproduce
-
-From the project root, after running the mira-cycle-analysis pipeline (so the files in `data/processed/` exist and the original ZIP is in `data/raw/`):
-
-```
-python scripts/build_personas.py
-```
-
-It prints how many participants each segment has and whether any were suppressed.
