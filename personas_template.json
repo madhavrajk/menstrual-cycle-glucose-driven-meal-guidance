@@ -1,5 +1,5 @@
 {
-  "note": "All people, dates and measurements are synthetic. Values marked as derived come from segment-level MCPHASES aggregates computed by scripts/build_personas.py. Names, diets, meals and app scenarios are authored.",
+  "note": "All people, dates and measurements are synthetic. Every value here is an authored example, not a statistic computed from MCPHASES. PERSONAS.md describes how segment-level aggregates could replace them. Names, diets, meals and app scenarios are authored.",
   "dateIndex": "Cycle start dates are day numbers counted from Nov 1, 2026 (Nov 1 = 0, Dec 16 = 45). The prototype's 'today' is Dec 16, 2026.",
   "missingValues": "null means not available. It never means zero.",
   "personas": {
@@ -8,7 +8,7 @@
       "first": "Maya",
       "initial": "M",
       "tint": "#86BDF4",
-      "summary": "Regular 28-day cycle, luteal day 22. Oura Ring and CGM connected. Three synthetic cycles.",
+      "summary": "Regular 28-day cycle, luteal day 22. Fitbit and CGM connected. Three synthetic cycles.",
       "cycle": {
         "mode": "regular",
         "len": 28,
@@ -504,7 +504,7 @@
       "first": "Alex",
       "initial": "A",
       "tint": "#F1C5D3",
-      "summary": "Variable cycles of 24 to 39 days, phase uncertain. Oura Ring connected, no CGM. Three variable synthetic cycles.",
+      "summary": "Variable cycles of 24 to 39 days, phase uncertain. Fitbit connected, no CGM. Three variable synthetic cycles.",
       "cycle": {
         "mode": "variable",
         "len": 32,
