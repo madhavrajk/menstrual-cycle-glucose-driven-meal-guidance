@@ -2,18 +2,38 @@
 
 COMS 6998 Mobile Health, Fall 2026 · Ava Ferrentino, Madhav Rajkondawar, Sneha Bapana
 
-This project forecasts tomorrow's symptoms and unstable glucose from a smartwatch, a short daily diary
-and, when there is one, a glucose sensor. It then turns the forecast into a day of meals that fits the
-person's diet, with the evidence behind each one. It uses the
-[mcPHASES](https://physionet.org/content/mcphases/1.0.0/) dataset (PhysioNet, restricted access).
+## Table of contents
 
-**Contents:** [Run the app](#run-the-app) · [How it works](#how-it-works) · [Code architecture](#code-architecture) ·
-[Run the research pipeline](#run-the-research-pipeline) · [Data rules](#data-rules-physionet-data-use-agreement) ·
-[Results](#results) · [Folders](#folders) · [More docs](#more-docs)
+| Section | What's in it |
+|---|---|
+| [Run the app](#run-the-app) | Set up and start tide on your computer |
+| [Findings](#findings) | What we learned for each research question |
+| [Limitations](#limitations) | What we can't claim, and what changed from the proposal |
+| [How it works](#how-it-works) | From a day's data to tomorrow's meals, and who owns what |
+| [Methods](#methods) | Phases, models and evaluation |
+| [Code architecture](#code-architecture) | How the code and the app connect |
+| [Run the research pipeline](#run-the-research-pipeline) | Commands for each step, with or without the study data |
+| [Data rules](#data-rules-physionet-data-use-agreement) | How we protect participant data |
+| [Folders](#folders) | Where everything is |
+| [Contributing](#contributing) | How to propose a change |
+| [More docs](#more-docs) | Proposal, decisions and detailed results |
+
+## Overview
+
+Apps and wearables increasingly tell people what to eat in each phase of their cycle, and some claim to warn
+them about tomorrow's blood sugar. We tested whether that advice can be supported: can a smartwatch forecast
+tomorrow's symptoms and unstable glucose, and can an AI model turn the forecast into meal advice that is safe
+for the person and honest about its evidence?
+
+We used [mcPHASES](https://physionet.org/content/mcphases/1.0.0/) (PhysioNet, restricted access): 42 young
+adults with a Fitbit, a glucose sensor (CGM), urinary hormone tests and a daily symptom diary. The result is a
+tested pipeline and **tide**, a working app that runs on synthetic data.
+
+![Three tide screens: Today with the cycle wheel, tomorrow's meals, and the cycle calendar](docs/images/tide_app.png)
 
 ## Run the app
 
-The tide app runs on your own computer with made-up people, so **you don't need the study data**.
+tide runs on your own computer with synthetic people, so **you don't need the study data**.
 You need Python 3.12.
 
 **First time only**, in a terminal:
@@ -34,20 +54,61 @@ git pull                                       # on the main branch
 make app                                       # opens http://localhost:8500
 ```
 
-The first start takes a few extra seconds to create the made-up data. Press Ctrl+C to stop.
+The first start takes a few extra seconds to create the synthetic data. Press Ctrl+C to stop.
+
+<details>
+<summary><b>Something not working?</b> Mac, Windows and port fixes</summary>
 
 | Problem | Fix |
 |---|---|
 | On a Mac, an error mentions `libomp` | `brew install libomp`, then try again |
 | Port 8500 is busy | `make app PORT=8600` |
 | No `make` (Windows) | Create the environment with `py -3.12 -m venv %USERPROFILE%\.venvs\meal-guidance` and activate it with `%USERPROFILE%\.venvs\meal-guidance\Scripts\activate`. For setup, run `pip install -r requirements.txt`, `pip install -e .` and `pre-commit install`. For the app, run `python -m mealguide.app.server` |
-| A teammate's `localhost` link doesn't open | `localhost` is always your own computer, so each person runs the app themselves |
 
-The outline on the left of the page walks through all 17 of Ava's final screens. More in [app/README.md](app/README.md).
+</details>
+
+The outline on the left walks through all 17 screens of Ava's design. Eleven are the working app. The other six are design previews with
+sample data, labeled on the page. More in [app/README.md](app/README.md).
+
+## Findings
+
+| Question | Answer |
+|---|---|
+| **Step 1.** Does glucose vary by cycle phase? | **The level does, slightly.** Median glucose was 2.2 mg/dL higher in the luteal than the follicular phase (95% CI 0.9 to 3.6; 33 people, 1,495 days), and stayed higher under every alternative definition we tried. Variability didn't rise: CV was 0.7 points lower, a less robust result |
+| **RQ1.** Can a watch and cycle phase forecast next-day symptoms? | **Mostly no. The diary does the work.** The watch improved day-to-day tracking for cramps only (within-person AUROC 0.69 to 0.74; not yet tested for significance). Calendar phase added almost nothing |
+| **RQ2.** Does glucose help, and can a watch alone flag unstable-glucose days? | **No to both.** Glucose didn't improve symptom forecasts. For unstable-glucose days, a watch was at chance (AUROC 0.48), and even today's glucose data gave only a weak forecast (0.59, against 0.57 for assuming tomorrow is like today) |
+| **RQ3.** Is a grounded AI model safer than an ungrounded one? | **Safer on our automatic checks, with caveats.** Plans breaking a diet, allergy or time limit: 26% ungrounded, 0% grounded. Plans with a flagged health claim: 99% ungrounded, 10% grounded |
+
+**Reading the symptom scores.** Ranking everyone's days together, the models score 0.84 to 0.89 (pooled AUROC),
+but that mostly shows who has more symptoms overall. For one person's good and bad days they score 0.62 to 0.74
+(within-person AUROC), and assuming tomorrow is like today does about as well, except for cramps.
+
+**Reading RQ3:**
+- The 0% is partly by design. Code removes unsuitable recipes before the grounded model sees them, and our planner
+  with no AI model also scored 0% on both measures.
+- We revised the claims check after reading the first results, because it flagged wording our own evidence cards
+  use. Grounded plans went from 16% to 10%; ungrounded stayed at 99%. Both versions are in `results/`.
+
+Full results: [Step 1](docs/step1_results_template.md) · [Step 2](docs/step2_results.md) · [Step 3](docs/llm_evaluation.md)
+
+## Limitations
+
+- **Small, healthy sample.** 42 young adults with one watch model. The results may not hold for people with diabetes,
+  PCOS or irregular cycles.
+- **No record of meals.** Food drives most glucose swings, and the dataset doesn't say what anyone ate.
+- **RQ3 is synthetic and automatic.** It covers 20 synthetic profiles, synthetic forecasts and one small model
+  (`llama3.2:3b`). The check looks for set words and phrases, so it can miss mild overstatements. The planned hand review and
+  confidence intervals aren't in the repo yet.
+- **Nobody has eaten these meals.** We tested whether the advice fits and is worded carefully, not whether it helps.
+  It's general guidance, not medical advice.
+
+**Changed from the [proposal](COMS_6998_Proposal.pdf):** we cut the sensor-by-sensor comparison, the wear-gap analysis and
+the mediation analysis. RQ3 used synthetic forecasts instead of real participant days, so no restricted data reached an AI model and the plans can be shared.
+The main symptom model uses the watch and diary without cycle phase, because phase added almost nothing.
 
 ## How it works
 
-Three steps, each feeding the next:
+How a day's data becomes tomorrow's meals:
 
 ```mermaid
 flowchart TB
@@ -91,19 +152,31 @@ flowchart TB
 
 | Step | Question | Owner | Code |
 |---|---|---|---|
-| 1. Cycle phase | Does glucose vary by phase? | Ava | `scripts/step1_data/`, `src/mealguide/phases/` |
+| 1. Cycle phase | Does glucose vary by cycle phase? | Ava | `scripts/step1_data/`, `src/mealguide/phases/` |
 | 2. Forecast | RQ1/RQ2: can a watch (plus phase, plus glucose) forecast symptoms and unstable glucose? | Madhav | `src/mealguide/{cgm,features,models}/` |
 | 3. Meals | RQ3: is an AI model safer when it's grounded in checked recipes and evidence? | Sneha | `src/mealguide/guidance/`, `knowledge/` |
-| App | All three steps in one place | Design: Ava | `app/`, `src/mealguide/app/` |
+| tide app | All three steps in one place | Ava (design), Madhav (code) | `app/`, `src/mealguide/app/` |
+
+## Methods
+
+| Part | What we did |
+|---|---|
+| Cycle phase | For Step 1, phases set by the hormone (LH) surge. For forecasts and the app, a calendar estimate that uses past periods only, because a real app can't see the future |
+| Glucose by phase | Mixed-effects models with a separate baseline for each person, on days with at least 70% of sensor readings |
+| Forecast targets | Tomorrow's fatigue, cramps, bloating and cravings (rated 3 or more out of 5), and unstable glucose (variability in the person's own top third) |
+| Features | Today's diary and past symptom rate, plus watch and glucose signals compared with the person's own past 28 days. Nothing from the future, which is [tested](tests/test_leakage.py) |
+| Models | Logistic regression and LightGBM with fixed settings, against two simple baselines. Logistic regression did as well, so we use it |
+| Evaluation | Each person is scored by a model trained without them (leave-one-subject-out). 95% confidence intervals from resampling people |
+| Meal planning | 300 plans: 20 profiles x 5 scenarios x 3 planners (rules, ungrounded AI, grounded AI) |
 
 ## Code architecture
 
-Arrows show what feeds what. The real and made-up data have the same columns, so the same code runs on both.
+Arrows show what feeds what. The real and synthetic data have the same columns, so the same code runs on both.
 
 ```mermaid
 flowchart LR
     real[("Real study data<br/>MCPHASES_HOME<br/>never in this repo")]
-    fake[("Made-up data<br/>data/synthetic/")]
+    fake[("Synthetic data<br/>data/synthetic/")]
 
     subgraph pkg["src/mealguide/"]
         data["data/<br/>loads tables"]
@@ -135,7 +208,7 @@ flowchart LR
     appcode <-- "JSON" --> screens
 ```
 
-The app always uses the made-up data. It can't read the real data, even on a computer that has it.
+The app always uses the synthetic data. It can't read the real data, even on a computer that has it.
 
 ### The hand-offs
 
@@ -173,7 +246,7 @@ answers stay in the open page and are gone when you reload it.
 
 ## Run the research pipeline
 
-Run these from the project folder with the environment active. Add `SYNTHETIC=1` where shown to use made-up data.
+Run these from the project folder with the environment active. Add `SYNTHETIC=1` where shown to use synthetic data.
 
 ### Without the study data
 
@@ -213,7 +286,7 @@ flowchart LR
 
 ### Step 3 with the AI model
 
-It runs on your own computer through [Ollama](https://ollama.com), on made-up profiles and forecasts only.
+It runs on your own computer through [Ollama](https://ollama.com), on synthetic profiles and forecasts only.
 
 ```bash
 ollama pull llama3.1:8b       # once, about 5 GB
@@ -245,25 +318,12 @@ USDA key (`FDC_API_KEY` in `.env`). Details: [knowledge/README.md](knowledge/REA
 4. No real participant rows go to a hosted LLM until the LLM setup in `docs/decisions.md` is approved.
 5. Public demos use `data/synthetic/` only.
 
-## Results
-
-On real data, except RQ3, which uses made-up profiles.
-
-| Question | What we found |
-|---|---|
-| **Step 1:** does glucose vary by phase? | Median glucose was 2.2 mg/dL higher in the luteal than the follicular phase (95% CI 0.9 to 3.6; 33 people). Whether this replicates the published late-follicular pattern is inconclusive |
-| **RQ1:** can a watch forecast symptoms? | Symptoms can be forecast (AUROC 0.84 to 0.89), but mostly from the person's own diary. The watch helped with cramps only, and that still needs a paired test |
-| **RQ2:** do phase and glucose help? | Calendar phase added almost nothing. Without a glucose sensor, unstable glucose can't be forecast; with one, only weakly (AUROC 0.60) |
-| **RQ3:** is a grounded AI model safer? | Yes, by our automatic checks. Plans breaking a diet, allergy or time limit: 26% ungrounded, 0% grounded. Plans with an unsupported health claim: 99% ungrounded, 10% grounded (16% under our first, stricter check). Model: `llama3.2:3b` |
-
-Details: [Step 1](docs/step1_results_template.md) · [Step 2](docs/step2_results.md) · [Step 3](docs/llm_evaluation.md)
-
 ## Folders
 
 ```
 app/                  the tide app's screens, artwork and Ava's 17 original designs
 src/mealguide/
-  data/               loads the real or made-up tables
+  data/               loads the real or synthetic tables
   phases/             cycle phase and the Step 1 analysis (Ava)
   cgm/                daily glucose metrics and targets (Madhav)
   features/           daily watch signals, compared with the person's past (Madhav)
@@ -271,19 +331,19 @@ src/mealguide/
   guidance/           triggers, recipes, AI prompts, checks, portions (Sneha)
   app/                the app's server and logic
   pipeline.py         runs Step 2
-  synthetic.py        creates the made-up people
+  synthetic.py        creates the synthetic people
 scripts/step1_data/   builds the daily table from the zip (Ava; run with make step1)
 knowledge/            recipes and evidence cards (Sneha)
 results/              scores and totals only, never participant rows
-notebooks/            made-up profiles and a short demo
+notebooks/            synthetic profiles and a short demo
 tests/                run with make test
-docs/                 decisions, methods, results, weekly plans, slides
+docs/                 decisions, methods, results, weekly plans
 ```
 
 ## Contributing
 
 Work on a branch and open a pull request into `main`. GitHub then checks that no data files are included,
-runs the linter and tests, and runs the Step 2 baselines on made-up data. More in
+runs the linter and tests, and runs the Step 2 baselines on synthetic data. More in
 [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
 ## More docs
@@ -291,10 +351,11 @@ runs the linter and tests, and runs the Step 2 baselines on made-up data. More i
 | Topic | Where |
 |---|---|
 | The app and its design | [app/README.md](app/README.md) |
+| Project proposal | [COMS_6998_Proposal.pdf](COMS_6998_Proposal.pdf) |
+| The four personas behind the design | [PERSONAS.md](PERSONAS.md) |
 | Decisions and why | [docs/decisions.md](docs/decisions.md) |
 | Plans | [docs/Weekly Plan/ROADMAP.md](docs/Weekly%20Plan/ROADMAP.md) |
 | Every data column | [docs/data_dictionary.md](docs/data_dictionary.md) |
 | Running Step 1 | [docs/step1_replication.md](docs/step1_replication.md) |
 | Preference questions | [docs/preference_form.md](docs/preference_form.md) |
 | Result files | [results/README.md](results/README.md) |
-| Slides | [docs/presentation/](docs/presentation/) |
