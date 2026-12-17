@@ -10,6 +10,7 @@ COMS 6998 Mobile Health, Fall 2026 · Ava Ferrentino, Madhav Rajkondawar, Sneha 
 | [Findings](#findings) | What we learned for each research question |
 | [Limitations](#limitations) | What we can't claim, and what changed from the proposal |
 | [How it works](#how-it-works) | From a day's data to tomorrow's meals, and who owns what |
+| [Personas](#personas) | The four people in the app, and the data behind them |
 | [Methods](#methods) | Phases, models and evaluation |
 | [Code architecture](#code-architecture) | How the code and the app connect |
 | [Run the research pipeline](#run-the-research-pipeline) | Commands for each step, with or without the study data |
@@ -27,13 +28,13 @@ for the person and honest about its evidence?
 
 We used [mcPHASES](https://physionet.org/content/mcphases/1.0.0/) (PhysioNet, restricted access): 42 young
 adults with a Fitbit, a glucose sensor (CGM), urinary hormone tests and a daily symptom diary. The result is a
-tested pipeline and **tide**, a working app that runs on synthetic data.
+tested pipeline and **tide**, a working app that shows four fictional people.
 
 ![Three tide screens: Today with the cycle wheel, tomorrow's meals, and the cycle calendar](docs/images/tide_app.png)
 
 ## Run the app
 
-tide runs on your own computer with synthetic people. **You don't need the study data or an account.** You type the
+tide runs on your own computer and shows four fictional people, the [personas](#personas). **You don't need the study data or an account.** You type the
 commands into a terminal (Terminal on a Mac, Command Prompt on Windows).
 
 ### 1. Install the tools (first time only)
@@ -121,6 +122,7 @@ but that mostly shows who has more symptoms overall. For one person's good and b
   with no AI model also scored 0% on both measures.
 - We revised the claims check after reading the first results, because it flagged wording our own evidence cards
   use. Grounded plans went from 16% to 10%; ungrounded stayed at 99%. Both versions are in `results/`.
+- The 300 meal plans and their scores are listed in [results/README.md](results/README.md#step-3-meal-plans).
 
 Full results: [Step 1](docs/step1_results_template.md) · [Step 2](docs/step2_results.md) · [Step 3](docs/llm_evaluation.md)
 
@@ -190,6 +192,26 @@ flowchart TB
 | 3. Meals | RQ3: is an AI model safer when it's grounded in checked recipes and evidence? | Sneha | `src/mealguide/guidance/`, `knowledge/` |
 | tide app | All three steps in one place | Ava (design), Madhav (code) | `app/`, `src/mealguide/app/` |
 
+## Personas
+
+These are the four people in the tide app. They're fictional, and each stands for a group in mcPHASES with a different amount of data, so the app
+has to work when readings are missing.
+
+| | Maya Chen | Nina Patel | Alex Morgan | Sophie Williams |
+|---|---|---|---|---|
+| Shows | Full data | Watch, no glucose sensor | Cycles that vary | No cycle history |
+| People in the group | 26 | 14 | 10 | Fewer than 5 |
+| Cycle | 30 days | 31 days | 25 to 33 days | Unknown |
+| Sleep | 6h 43m | 8h 36m | 7h 25m | None |
+| Resting heart rate | 66 bpm | 72 bpm | 71 bpm | None |
+| Glucose | 112 mg/dL | None | None | None |
+| Diet (made up) | Omnivore, peanut allergy | Vegetarian | Pescatarian | Omnivore |
+
+The cycle, sleep, heart rate and glucose values are group statistics from mcPHASES, never one person's data. Groups under 5 people
+aren't reported, so Sophie has no values from the data. The app opens as Maya, and Settings switches
+to the others. It reads these numbers from the file and makes up the earlier days around them. The planner has no pescatarian
+option, so Alex gets vegetarian meals. The method is in [PERSONAS.md](PERSONAS.md) and the values are in [personas.json](personas.json).
+
 ## Methods
 
 | Part | What we did |
@@ -210,6 +232,7 @@ Arrows show what feeds what. The real and synthetic data have the same columns, 
 flowchart LR
     real[("Real study data<br/>MCPHASES_HOME<br/>never in this repo")]
     fake[("Synthetic data<br/>data/synthetic/")]
+    people[("The four personas<br/>personas.json")]
 
     subgraph pkg["src/mealguide/"]
         data["data/<br/>loads tables"]
@@ -223,7 +246,7 @@ flowchart LR
 
     knowledge[("knowledge/<br/>50 recipes,<br/>14 evidence cards")]
     ollama["Ollama<br/>local AI, optional"]
-    results[("results/<br/>totals and scores only")]
+    results[("results/<br/>scores, totals and<br/>synthetic meal plans")]
     screens["tide screens<br/>top-level app/ folder"]
 
     real --> data
@@ -236,12 +259,13 @@ flowchart LR
     ollama <-.-> guidance
     guidance --> appcode
     models --> appcode
+    people --> appcode
     models --> results
     guidance --> results
     appcode <-- "JSON" --> screens
 ```
 
-The app always uses the synthetic data. It can't read the real data, even on a computer that has it.
+The app shows the four personas, and its models are trained on the synthetic data. It can't read the real data, even on a computer that has it.
 
 ### The hand-offs
 
@@ -349,7 +373,7 @@ USDA key (`FDC_API_KEY` in `.env`). Details: [knowledge/README.md](knowledge/REA
 2. Never commit participant data. `data/` is gitignored, and a pre-commit hook blocks data files.
 3. Keep the raw zip **outside OneDrive** (set `MCPHASES_HOME` in `.env`). Anything inside this folder syncs to the cloud.
 4. No real participant rows go to a hosted LLM until the LLM setup in `docs/decisions.md` is approved.
-5. Public demos use `data/synthetic/` only.
+5. Public demos use synthetic data and the four personas only.
 
 ## Folders
 
@@ -364,10 +388,12 @@ src/mealguide/
   guidance/           triggers, recipes, AI prompts, checks, portions (Sneha)
   app/                the app's server and logic
   pipeline.py         runs Step 2
-  synthetic.py        creates the synthetic people
+  synthetic.py        creates the synthetic people the app's models train on
 scripts/step1_data/   builds the daily table from the zip (Ava; run with make step1)
+scripts/build_personas.py
+                      fills in personas.json from mcPHASES group statistics
 knowledge/            recipes and evidence cards (Sneha)
-results/              scores and totals only, never participant rows
+results/              scores, totals and the 300 synthetic meal plans, never participant rows
 notebooks/            synthetic profiles and a short demo
 tests/                run with make test
 docs/                 decisions, methods, results, weekly plans

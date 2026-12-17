@@ -10,7 +10,7 @@ let today = {};
 const ENERGY = [["Low", 3], ["Okay", 2], ["Good", 1], ["Great", 0]];
 
 export function Today(go) {
-  const { cycle, scores, signals, triggers } = s.view, known = c.known(), a = c.angle();
+  const { cycle, scores, signals, triggers } = s.view, known = c.known(), vary = c.unclear(), a = c.angle();
   const meals = s.meals("tomorrow"), dinner = meals.find((m) => m.slot === "dinner") ?? meals[0];
   const pickEnergy = ([label, score], i) => {
     const on = scores.fatigue === score || (i === 0 && scores.fatigue > 3);
@@ -21,13 +21,13 @@ export function Today(go) {
   const hour = new Date().getHours(), reading = (label) => signals.find((x) => x.label === label)?.value;
   const said = ["Sleep", "Resting heart rate"].map(reading);
   return {
-    greeting: `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${c.NAME}`,
+    greeting: `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${s.me().name}`,
     today: c.date(new Date(), { weekday: "long", month: "long", day: "numeric" }),
     wheel: { bg: c.ring(true), m: 32, x: (143 + 128 * Math.cos(a) - 16).toFixed(1), y: (143 + 128 * Math.sin(a) - 16).toFixed(1) },
-    wheelOp: known ? 1 : 0.45, hasMarker: known, dayNum: known ? cycle.day : "?",
-    dayOf: known ? `of about ${cycle.length}` : "still learning", phaseLabel: known ? c.PH[cycle.phase].name : "",
+    wheelOp: known ? 1 : 0.45, hasMarker: known, dayNum: known || vary ? cycle.day : "?",
+    dayOf: known ? `of about ${cycle.length}` : vary ? `of ${vary.lengths}` : "still learning", phaseLabel: known ? c.PH[cycle.phase].name : "",
     wheelLabel: known ? `Cycle day ${cycle.day} of about ${cycle.length}, ${c.PH[cycle.phase].name} phase` : "Cycle phase not known yet",
-    phaseLine: known ? `Next period likely around ${c.nextPeriod()}.` : cycle.length
+    phaseLine: vary ? `${vary.dates}.` : known ? `Next period likely around ${c.nextPeriod()}.` : cycle.length
       ? `This cycle is past your usual ${cycle.length} days.` : "We're still learning your rhythm.",
     phaseLink: "How tide estimates this", toPhase: () => { today.why = "phase"; },
     cook: () => dinner && go(`Recipe/tomorrow/${dinner.slot}`),

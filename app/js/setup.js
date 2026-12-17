@@ -22,7 +22,7 @@ export function Onboarding() {
 // --- Preferences -------------------------------------------------------------------------
 const DIET = [["omnivore", "I eat everything", "Meat, fish, dairy and plants"], ["vegetarian", "Vegetarian", "No meat or fish"], ["vegan", "Vegan", "Fully plant-based"]];
 const TIME = [[10, "10 minutes or less", "Assemble, no real cooking"], [15, "About 15 minutes", "Something simple"], [20, "About 20 minutes", "Quick weeknight meals"],
-  [30, "Around 30 minutes", "A little prep is fine"], [null, "I enjoy longer recipes", "Weekends, batch cooking"]];
+  [35, "Around 35 minutes", "A little prep is fine"], [null, "I enjoy longer recipes", "Weekends, batch cooking"]];
 const GOAL = [["maintain", "Keep it steady"], ["lose", "Lose a little"], ["gain", "Gain a little"]];
 const BODY = [["height_cm", "Height", "cm", 120, 220], ["weight_kg", "Weight", "kg", 30, 250], ["age", "Age", "", 18, 55]];
 const STEPS = [
@@ -76,19 +76,19 @@ const PERMS = [["cycle", "Cycle data", "Periods you log and phase estimates"], [
 let set = {};
 
 export function Settings(go) {
-  const { store, info } = s, p = store.profile, w = info.wearers.find((x) => x.id === store.person);
+  const { store, info } = s, p = store.profile, w = s.me();
   const flip = (group, key) => async () => { store[group][key] = !store[group][key]; s.save(); if (key === "glucose") await s.refresh(); };
   const device = (key, name, tint, kind, on) => ({ ...c.toggle(store[key], `Sync ${name}`, async () => { s.save({ [key]: !store[key] }); await s.refresh(); }), name, tint, isRing: false, isWatch: kind === "watch", isSensor: kind === "sensor",
-    connected: true, notConnected: false, status: store[key] ? on : "Paused · simulated", dot: store[key] ? "#4F93DA" : "#2A9A6A" });
+    connected: w[key], notConnected: !w[key], status: !w[key] ? "Not connected" : store[key] ? on : "Paused · simulated", dot: !w[key] ? "#A9C3D6" : store[key] ? "#4F93DA" : "#2A9A6A" });
   const radio = (name, on, pick) => ({ label: name, sel: c.yes(on), ...c.dark(on), pick });
-  const day = (by) => () => s.look(store.person, store.day + by);
+  const day = (by) => () => s.look(store.day + by);
   return {
     prefs: [["Diet", label(DIET, p.diet)], ["Leave out", allergies(p)], ["Cooking time", label(TIME, p.max_active_min)], ["Weight goal", label(GOAL, p.goal)]].map(([name, val]) => ({ label: name, val })),
     devices: [device("watch", "Fitbit Sense", "#B6D9F5", "watch", "Synced this morning · simulated"), device("cgm", "Dexcom G6", "#A0EBD9", "sensor", "Live · simulated")],
     notes: NOTES.map(([key, name, when]) => ({ ...c.toggle(store.notes[key], name, flip("notes", key)), when })),
     perms: PERMS.map(([key, name, reason]) => ({ ...c.toggle(store.perms[key], name, flip("perms", key)), why: reason })),
     demoSw: [{ ...c.toggle(store.gap, "Glucose readings missing", async () => { s.save({ gap: !store.gap }); await s.refresh(); }), why: "Simulates a sensor gap. Health data shows what is missing." }],
-    people: info.wearers.map((x) => radio(x.id, x.id === store.person, () => s.look(x.id, store.day))), peopleWhy: "Each has different simulated data. Some have no known phase yet.",
+    people: info.wearers.map((x) => radio(x.name, x.id === store.person, () => s.become(x.id))), peopleWhy: "Each has different simulated data. Some have no known phase yet.",
     dayValue: `${store.day} of ${w.last_day}`, dayLess: day(-1), dayMore: day(1),
     hasAI: info.llm_ready, planners: [["rule", "Rules"], ["grounded", "Local AI"]].map(([mode, name]) => radio(name, store.mode === mode, async () => { s.save({ mode }); await s.refresh(); })),
     resetDemo: async () => { await s.restart(); step = 0; pref = null; go("Onboarding"); },

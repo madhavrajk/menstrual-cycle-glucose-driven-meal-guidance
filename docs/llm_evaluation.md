@@ -20,8 +20,9 @@ and the seed is fixed, so a run can be repeated.
 **Inputs.** Ava's 20 synthetic profiles × 5 synthetic forecast scenarios
 (`forecast.SCENARIOS`: menstrual cramps, luteal cravings and bloating, follicular unstable
 glucose, a quiet menstrual day, and a logged-fatigue day) × 3 planners = 300 plans. Only
-synthetic data is sent to the model, so the results can be committed. When Madhav's
-`get_forecast` lands, the same harness can run on real forecasts **with the local model only**
+synthetic data is sent to the model, so the results can be committed. Step 2's
+`get_forecast` is finished, and the tide app uses the same code. This evaluation used fixed
+synthetic forecasts instead, so its inputs and plans can be shared. Real forecasts may only be run **with the local model**
 (PhysioNet DUA and LLM guidance; `docs/decisions.md`, Oct 16).
 
 **Run it.** `make evaluate LIMIT=4` for a quick check (60 plans), then `make evaluate`

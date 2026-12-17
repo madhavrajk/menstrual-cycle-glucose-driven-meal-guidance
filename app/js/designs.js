@@ -103,6 +103,9 @@ export async function startWalkthrough(inApp, open) {
     const to = event.target.closest?.("a[href*='T4.dc.html']")?.getAttribute("href").replace("T4.dc.html", "");
     if (to) { event.preventDefault(); if (to !== current) visit(to); }
   });
+  document.getElementById("phone").addEventListener("click", (event) => { // "Connect" in Settings
+    if (guide.offsetWidth > 0 && event.target.closest?.("a[href='#Devices']")) showDesign("Devices");
+  });
   const here = () => window.location.hash.slice(1).split("/")[0];
   window.addEventListener("hashchange", () => { // moving around inside the app moves the outline too
     const from = last, to = last = here();
