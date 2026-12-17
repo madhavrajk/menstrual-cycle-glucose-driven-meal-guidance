@@ -33,39 +33,72 @@ tested pipeline and **tide**, a working app that runs on synthetic data.
 
 ## Run the app
 
-tide runs on your own computer with synthetic people, so **you don't need the study data**.
-You need Python 3.12.
+tide runs on your own computer with synthetic people. **You don't need the study data or an account.** You type the
+commands into a terminal (Terminal on a Mac, Command Prompt on Windows).
 
-**First time only**, in a terminal:
+### 1. Install the tools (first time only)
+
+| Computer | What to install |
+|---|---|
+| Mac | [Homebrew](https://brew.sh), then run `brew install git python@3.12 libomp` |
+| Ubuntu 24.04 | `sudo apt install git make python3.12-venv` |
+| Windows | [Python 3.12](https://www.python.org/downloads/windows/) and [Git](https://git-scm.com/download/win) |
+
+### 2. Download and set up (first time only)
+
+Mac or Linux:
 
 ```bash
 git clone https://github.com/madhavrajk/menstrual-cycle-glucose-driven-meal-guidance.git
 cd menstrual-cycle-glucose-driven-meal-guidance
-python3.12 -m venv ~/.venvs/meal-guidance      # keep it outside OneDrive
+python3.12 -m venv ~/.venvs/meal-guidance
 source ~/.venvs/meal-guidance/bin/activate
-make setup                                     # packages, this project, and the commit checks
+make setup
 ```
 
-**Every time**, from the project folder:
+<details>
+<summary>Windows (Command Prompt)</summary>
+
+```bat
+git clone https://github.com/madhavrajk/menstrual-cycle-glucose-driven-meal-guidance.git
+cd menstrual-cycle-glucose-driven-meal-guidance
+py -3.12 -m venv %USERPROFILE%\.venvs\meal-guidance
+%USERPROFILE%\.venvs\meal-guidance\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+```
+
+</details>
+
+### 3. Start the app
+
+Mac or Linux:
 
 ```bash
 source ~/.venvs/meal-guidance/bin/activate
-git pull                                       # on the main branch
-make app                                       # opens http://localhost:8500
+make app
 ```
 
-The first start takes a few extra seconds to create the synthetic data. Press Ctrl+C to stop.
-
 <details>
-<summary><b>Something not working?</b> Mac, Windows and port fixes</summary>
+<summary>Windows (Command Prompt)</summary>
+
+```bat
+%USERPROFILE%\.venvs\meal-guidance\Scripts\activate
+set PYTHONUTF8=1
+python -m mealguide.app.server
+```
+
+</details>
+
+Your browser opens http://localhost:8500. The first start can take up to a minute while it creates the synthetic data. Keep the terminal
+open while you use the app, and press Ctrl+C to stop it. Next time, open a terminal in the project folder and do only this step. To get the latest version first, run `git pull`.
 
 | Problem | Fix |
 |---|---|
-| On a Mac, an error mentions `libomp` | `brew install libomp`, then try again |
-| Port 8500 is busy | `make app PORT=8600` |
-| No `make` (Windows) | Create the environment with `py -3.12 -m venv %USERPROFILE%\.venvs\meal-guidance` and activate it with `%USERPROFILE%\.venvs\meal-guidance\Scripts\activate`. For setup, run `pip install -r requirements.txt`, `pip install -e .` and `pre-commit install`. For the app, run `python -m mealguide.app.server` |
-
-</details>
+| An error mentions `libomp` (Mac) | `brew install libomp` |
+| `python3.12: command not found` | Repeat step 1, then open a new terminal |
+| `make: *** No rule to make target` | Go to the project folder first: `cd menstrual-cycle-glucose-driven-meal-guidance` |
+| Port 8500 is busy | `make app PORT=8600`, or on Windows add `--port 8600` to the last command |
 
 The outline on the left walks through all 17 screens of Ava's design. Eleven are the working app. The other six are design previews with
 sample data, labeled on the page. More in [app/README.md](app/README.md).
