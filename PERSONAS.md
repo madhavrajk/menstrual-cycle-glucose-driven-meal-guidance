@@ -4,7 +4,10 @@ Tide is our cycle-aware nutrition prototype. We use four personas to show how th
 
 The personas are **synthetic**. Each one represents a group of MCPHASES participant-intervals that share a data-coverage and cycle pattern (a "segment"). The method below describes how a segment's aggregate statistics can fill in a fictional person's values. No persona is a real participant, and no individual record, id, date or time series is copied into the output.
 
-**What's in this repo:** [`personas_template.json`](personas_template.json), the authored version of each persona (names, diet, cooking time, recommended meal, app scenario and example readings). The script that computes the segment statistics and its output aren't included, so every persona value here is an authored example, not a result from the data.
+- [`personas_template.json`](personas_template.json): the authored version of each persona (names, diet, cooking time, recommended meal, app scenario and example readings). Every value in it is an authored example.
+- [`scripts/build_personas.py`](scripts/build_personas.py): applies the method below to the processed mcPHASES outputs and writes `personas.json` (the template with data-derived values filled in) and `data/processed/persona_segments.csv` (segment-level aggregates only, kept out of git). The `derived` block in `personas.json` lists which fields came from the data and how many participants each segment has.
+
+Until someone runs the script on the real data, the persona values are the authored examples, not results from the data.
 
 ## Method
 
@@ -46,7 +49,7 @@ While preparing MCPHASES we found a few things that shaped the app:
 
 ## The personas
 
-The numbers below are the authored defaults. "Segment median", "segment fatigue" and "percentile window" mark the values the method would replace with segment statistics.
+The numbers below are the authored defaults. "Segment median", "segment fatigue" and "percentile window" mark the values the script replaces with segment statistics. Energy maps the segment's median fatigue (0 "not at all" to 5 "very high") to the app's scale: under 0.5 great, under 1.5 good, under 2.5 okay, otherwise low. Example nights of sleep are sampled with a fixed seed around the segment median, using the segment's typical night-to-night spread.
 
 | | Maya Chen | Nina Patel | Alex Morgan | Sophie Williams |
 |---|---|---|---|---|
@@ -83,3 +86,13 @@ No cycle boundaries could be found. Tide shows onboarding, explains how estimate
 4. Phases are estimates, with an explanation of what they're based on.
 5. Diet and allergies come first in every meal suggestion.
 6. No medical claims. Tide gives general food guidance and doesn't diagnose anything.
+
+## Reproduce
+
+From the project root, after the Step 1 pipeline has written `daily_master_labeled.csv`, `cycle_summary.csv` and `coverage_report.csv` to `data/processed/` (with the original ZIP in `data/raw/`):
+
+```
+python scripts/build_personas.py
+```
+
+It prints how many participants each segment has, which were suppressed, and which fields it filled for each persona. `python scripts/build_personas.py --synthetic` runs it on the repo's synthetic data instead (after `make synthetic`) and writes to `data/synthetic/`, so it can't overwrite real output. Check the printout and `personas.json` before committing it: it should hold only segment-level values.
