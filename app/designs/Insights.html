@@ -1,0 +1,98 @@
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E1EFF5; font-family: 'DM Sans', system-ui, sans-serif; color: #192B40; display: flex; flex-direction: column; font-size: 15px; line-height: 1.45">
+
+<header style="padding: 16px 22px 6px; display: flex; align-items: center; gap: 12px; min-height: 68px; flex: none"><a onClick="{{ lk.Cycle.back }}" href="{{ lk.Cycle.href }}" aria-label="Back" class="t3-press" style="width: 44px; height: 44px; border-radius: 50%; background: #FAFCFD; border: none; display: flex; align-items: center; justify-content: center; color: #192B40; flex: none; box-sizing: border-box; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M15 6l-6 6 6 6"></path></svg></a><span style="flex: 1"></span></header>
+<div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 40px; display: flex; flex-direction: column; gap: 28px">
+  <section class="t3-up" style="display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
+    <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 36px; letter-spacing: -0.045em; line-height: 1.02; margin: 0">Your patterns</h1>
+    <span style="font-size: 15px; color: #3F5F7D">What tide has noticed so far. Patterns, not causes.</span>
+  </section>
+
+  <section class="t3-up" aria-label="Main takeaway" style="display: flex; flex-direction: column; gap: 14px; padding: 6px 0 4px; position: relative">
+    <span style="font-size: 13px; font-weight: 700; color: #3F5F7D; letter-spacing: .01em">From your last 3 cycles</span>
+    <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 29px; line-height: 1.12; letter-spacing: -0.035em; max-width: 320px; position: relative">Your energy tends to dip the week before your period.</p>
+    <p style="margin: 0; font-size: 16px; color: #2C4560; max-width: 310px">You also sleep about 30 minutes less that week. Quick, warm dinners may help.</p>
+  </section>
+
+  <div role="tablist" aria-label="Date range" style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-bottom: 1px solid #C9DDEA; padding-bottom: 6px">
+    <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3"><button role="tab" aria-selected="{{ r.sel }}" onClick="{{ r.pick }}" style="min-height: 44px; border-radius: 12px; border: none; background: {{ r.bg }}; color: {{ r.fg }}; font-size: 14px; font-weight: 700">{{ r.label }}</button></sc-for>
+  </div>
+
+  <div class="scroll" role="tablist" aria-label="What to explore" style="flex: none; display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px">
+    <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="5"><button role="tab" aria-selected="{{ m.sel }}" onClick="{{ m.pick }}" class="t3-press" style="flex: none; min-height: 42px; padding: 0 16px; border-radius: 999px; border: none; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 15px; font-weight: 600">{{ m.label }}</button></sc-for>
+  </div>
+
+  <sc-if value="{{ enough }}" hint-placeholder-val="{{ true }}">
+    <section style="display: flex; flex-direction: column; gap: 14px; padding-top: 4px" aria-label="Chart">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; font-weight: 700; color: #2F5A85">Your data · {{ source }}</span>
+        <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.03em; line-height: 1.12; margin: 0">{{ chartTitle }}</h2>
+      </div>
+      <sc-if value="{{ isLine }}" hint-placeholder-val="{{ true }}">
+        <div style="position: relative">
+          <svg width="310" height="214" viewBox="0 0 310 214" role="img" aria-label="{{ chartAria }}" style="display: block; overflow: visible">
+            <rect x="40" y="10" width="{{ b1 }}" height="160" fill="#F1C5D3" opacity=".32"></rect>
+            <rect x="{{ x2 }}" y="10" width="{{ b2 }}" height="160" fill="#B6D9F5" opacity=".38"></rect>
+            <rect x="{{ x3 }}" y="10" width="{{ b3 }}" height="160" fill="#A0EBD9" opacity=".32"></rect>
+            <rect x="{{ x4 }}" y="10" width="{{ b4 }}" height="160" fill="#86BDF4" opacity=".24"></rect>
+            <line x1="40" x2="306" y1="10" y2="10" stroke="#C9DDEA" stroke-width="1"></line><line x1="40" x2="306" y1="90" y2="90" stroke="#C9DDEA" stroke-width="1"></line><line x1="40" x2="306" y1="170" y2="170" stroke="#A9C3D6" stroke-width="1"></line>
+            <line x1="40" x2="306" y1="{{ avgY }}" y2="{{ avgY }}" stroke="#4A6886" stroke-width="1.2" stroke-dasharray="4 4"></line>
+            <text x="34" y="{{ topLabelY }}" text-anchor="end" font-size="13" fill="#3F5F7D" font-family="DM Sans">{{ topLabel }}</text>
+            <text x="34" y="174" text-anchor="end" font-size="13" fill="#3F5F7D" font-family="DM Sans">{{ botLabel }}</text>
+            <path d="{{ line }}" fill="none" stroke="#192B40" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
+            <line x1="{{ todayX }}" x2="{{ todayX }}" y1="10" y2="170" stroke="#2F5A85" stroke-width="2" opacity="{{ todayOp }}"></line>
+            <g opacity="{{ selOp }}"><line x1="{{ selX }}" x2="{{ selX }}" y1="10" y2="170" stroke="#192B40" stroke-width="1.2"></line><circle cx="{{ selX }}" cy="{{ selY }}" r="6" fill="#FAFCFD" stroke="#192B40" stroke-width="2.5"></circle></g>
+            <text x="40" y="192" font-size="13" fill="#3F5F7D" font-family="DM Sans">Day 1</text>
+            <text x="{{ x3 }}" y="192" text-anchor="middle" font-size="13" fill="#3F5F7D" font-family="DM Sans">14</text>
+            <text x="306" y="192" text-anchor="end" font-size="13" fill="#3F5F7D" font-family="DM Sans">28</text>
+            <text x="173" y="210" text-anchor="middle" font-size="12" fill="#3F5F7D" font-family="DM Sans">Cycle day · background shows each phase</text>
+          </svg>
+          <div style="position: absolute; left: 40px; width: 266px; top: 0; height: 176px; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr))">
+            <sc-for list="{{ hits }}" as="h" hint-placeholder-count="14"><button onClick="{{ h.pick }}" aria-label="{{ h.label }}" style="border: none; background: transparent; padding: 0; min-height: 44px"></button></sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #2C4560">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 3px; background: #192B40; border-radius: 2px"></span>{{ lineLegend }}</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 0; border-top: 2px dashed #4A6886"></span>Your average</span>
+          <sc-if value="{{ showToday }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 3px; height: 14px; background: #2F5A85; border-radius: 2px"></span>Today, day 22</span></sc-if>
+        </div>
+        <div aria-live="polite" style="background: #F1F7FA; border-radius: 14px; padding: 12px 14px; font-size: 15px">{{ readout }}</div>
+      </sc-if>
+      <sc-if value="{{ isSym }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{ syms }}" as="s" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px"><span style="font-weight: 700">{{ s.name }}</span><span style="color: #3F5F7D">{{ s.when }}</span></div>
+              <div style="display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 2px" role="img" aria-label="{{ s.aria }}">
+                <sc-for list="{{ s.cells }}" as="c" hint-placeholder-count="28"><span style="height: 18px; border-radius: 3px; background: {{ c }}"></span></sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #3F5F7D"><span>Day 1</span><span>14</span><span>28</span></div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #2C4560"><span>Rarely</span><span style="width: 18px; height: 12px; border-radius: 3px; background: #EAF2F6"></span><span style="width: 18px; height: 12px; border-radius: 3px; background: #9FC6EE"></span><span style="width: 18px; height: 12px; border-radius: 3px; background: #4D5FB0"></span><span>Most cycles</span></div>
+        </div>
+      </sc-if>
+      <p style="margin: 0; font-size: 15px; color: #192B40">{{ meaning }}</p>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ notEnough }}" hint-placeholder-val="{{ false }}">
+    <section class="t3-up" style="background: #FAFCFD; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+      <span style="width: 48px; height: 48px; border-radius: 16px; background: #EAF3F8; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span>
+      <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.03em; line-height: 1.12; margin: 0">Not enough data yet</h2>
+      <p style="margin: 0; font-size: 15px; color: #2C4560">You've used tide for about 3 cycles. Six-month views appear once there's enough history to say something useful. We're still learning your rhythm.</p>
+      <button onClick="{{ backTo3 }}" class="t3-press" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: none; background: #EAF3F8; color: #192B40; font-size: 15px; font-weight: 700">See the last 3 cycles</button>
+    </section>
+  </sc-if>
+
+  <section style="background: rgba(255,255,255,.55); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px" aria-label="General knowledge">
+    <span style="font-size: 13px; font-weight: 700; color: #3F5F7D">General knowledge · not specific to you</span>
+    <p style="margin: 0; font-size: 15px; color: #192B40">{{ general }}</p>
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <a onClick="{{ lk.Weekly.go }}" href="{{ lk.Weekly.href }}" class="t3-press" style="min-height: 54px; border-radius: 999px; border: none; background: #FAFCFD; color: #192B40; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 20px; box-sizing: border-box; justify-content: space-between">This week's rhythm report <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M9 6l6 6-6 6"></path></svg></a>
+    <a onClick="{{ lk.Health.go }}" href="{{ lk.Health.href }}" class="t3-press" style="min-height: 54px; border-radius: 999px; border: none; background: #FAFCFD; color: #192B40; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 20px; box-sizing: border-box; justify-content: space-between">Live health data <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; display: block"><path d="M9 6l6 6-6 6"></path></svg></a>
+  </div>
+</div>
+
+</div>
