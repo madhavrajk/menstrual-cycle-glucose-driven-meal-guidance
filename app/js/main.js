@@ -66,7 +66,8 @@ function failed(error) {
 /** From the walkthrough: show one of the app's screens. */
 function open(name) {
   s.save({ onboarded: !["Onboarding", "Preferences"].includes(name) }); // so step 1 always shows the survey
-  go(name === "Recipe" ? "Recipe/tomorrow/dinner" : name);
+  const meals = s.meals("tomorrow"), meal = meals.find((m) => m.slot === "dinner") ?? meals[0]; // strict answers can leave no dinner
+  go(name === "Recipe" && meal ? `Recipe/tomorrow/${meal.slot}` : name);
 }
 
 history.replaceState(null, "", "#Onboarding"); // every visit starts at the first page
