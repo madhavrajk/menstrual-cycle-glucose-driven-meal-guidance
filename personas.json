@@ -1,0 +1,910 @@
+{
+  "note": "All people, dates and measurements are synthetic. Fields listed under 'derived' come from segment-level aggregates of MCPHASES computed by scripts/build_personas.py; all other values are authored. Names, diets, meals and app scenarios are authored.",
+  "dateIndex": "Cycle start dates are day numbers counted from Nov 1, 2026 (Nov 1 = 0, Dec 16 = 45). The prototype's 'today' is Dec 16, 2026.",
+  "missingValues": "null means not available. It never means zero.",
+  "personas": {
+    "maya": {
+      "name": "Maya Chen",
+      "first": "Maya",
+      "initial": "M",
+      "tint": "#86BDF4",
+      "summary": "Regular 30-day cycle, luteal day 22. Fitbit and CGM connected. Three synthetic cycles.",
+      "cycle": {
+        "mode": "regular",
+        "len": 30,
+        "starts": [
+          -6,
+          24
+        ],
+        "historyLens": [
+          30,
+          30,
+          30
+        ],
+        "historyCycles": 3
+      },
+      "devices": {
+        "fitbit": "on",
+        "stelo": "on"
+      },
+      "wearable": "Fitbit",
+      "wearShort": "Fitbit",
+      "cgm": "CGM",
+      "prefs": {
+        "diet": "all",
+        "allergy": {
+          "peanuts": true
+        },
+        "dislike": {},
+        "extra": [],
+        "time": "35",
+        "goals": [
+          "energy",
+          "periods"
+        ],
+        "skill": "ok"
+      },
+      "energy": 2,
+      "glucose": 112,
+      "rec": {
+        "slot": 3,
+        "key": "chili",
+        "label": "Tonight's idea"
+      },
+      "plan": {
+        "16": [
+          "oats",
+          "quinoa",
+          "apple",
+          "chili"
+        ],
+        "17": [
+          "parfait",
+          "lentil",
+          "seeds",
+          "salmon"
+        ],
+        "18": [
+          "tacos",
+          "wrap",
+          "orange",
+          "stirfry"
+        ],
+        "19": [
+          "oats",
+          "lentil",
+          "orange",
+          "salmon"
+        ],
+        "20": [
+          "parfait",
+          "quinoa",
+          "seeds",
+          "chili"
+        ]
+      },
+      "tip": "Pair carbs with protein at lunch, and keep a snack nearby for 3 pm.",
+      "health": {
+        "sleep": "6h 43m",
+        "sleepNote": "About 20 minutes less than your usual",
+        "rhr": "66 bpm",
+        "rhrNote": "Within your usual range for this phase",
+        "hrv": "44 ms",
+        "hrvNote": "About your usual",
+        "temp": "+0.3°F",
+        "tempNote": "Above your baseline, as expected after ovulation",
+        "line": "Slept 6h 43m. Resting heart rate 66.",
+        "sleepHours": 6.7,
+        "restingHr": 66,
+        "sleepNights": [
+          8.8,
+          7.7,
+          6.3,
+          7.3,
+          5.0,
+          4.3,
+          5.7,
+          6.0,
+          6.9,
+          4.2,
+          4.2,
+          4.2,
+          8.1,
+          6.2
+        ]
+      },
+      "insights": {
+        "cycles": 3,
+        "eyebrow": "From your last 3 cycles",
+        "title": "Your energy tends to dip the week before your period.",
+        "text": "You also sleep about 30 minutes less that week. Quick, warm dinners may help.",
+        "available": [
+          "energy",
+          "sleep",
+          "hr",
+          "glucose",
+          "sym"
+        ]
+      },
+      "diary": {
+        "16": [
+          [
+            "7:45",
+            "meal",
+            "oats",
+            "From your plan",
+            {
+              "e": "good",
+              "s": "very"
+            },
+            "Rose gently and settled within about 2 hours."
+          ]
+        ],
+        "15": [
+          [
+            "7:30",
+            "meal",
+            "parfait",
+            "From your plan",
+            {
+              "e": "good",
+              "h": "low",
+              "s": "very"
+            },
+            "Stayed fairly level."
+          ],
+          [
+            "10:05",
+            "check",
+            "Energy okay · Hunger low · Mild bloating"
+          ],
+          [
+            "12:40",
+            "meal",
+            "lentil",
+            "From your plan",
+            {
+              "e": "okay",
+              "s": "some"
+            },
+            "Rose gently, back to your usual within about 2 hours."
+          ],
+          [
+            "3:20",
+            "other",
+            "Iced latte and banana bread",
+            "Added by you",
+            {
+              "e": "good",
+              "s": "very"
+            },
+            "A bigger rise than your other meals today, which is normal after something sweet. Back to usual by 5 pm."
+          ],
+          [
+            "7:10",
+            "meal",
+            "stirfry",
+            "From your plan",
+            {
+              "h": "low",
+              "s": "very"
+            },
+            "Rose gently and settled by 9 pm."
+          ]
+        ],
+        "14": [
+          [
+            "8:10",
+            "meal",
+            "tacos",
+            "From your plan",
+            {
+              "e": "good"
+            },
+            "Stayed fairly level."
+          ],
+          [
+            "1:00",
+            "meal",
+            "wrap",
+            "From your plan",
+            {},
+            "Rose gently."
+          ],
+          [
+            "8:00",
+            "meal",
+            "chili",
+            "From your plan",
+            {
+              "s": "very"
+            },
+            "Rose gently and settled."
+          ]
+        ],
+        "13": [
+          [
+            "9:00",
+            "meal",
+            "oats",
+            "From your plan",
+            {},
+            "Rose gently."
+          ],
+          [
+            "4:00",
+            "check",
+            "Energy low · Cravings sweet"
+          ],
+          [
+            "7:30",
+            "meal",
+            "salmon",
+            "From your plan",
+            {
+              "s": "very"
+            },
+            "Stayed fairly level."
+          ]
+        ],
+        "12": [],
+        "11": [
+          [
+            "8:00",
+            "meal",
+            "parfait",
+            "From your plan",
+            {},
+            "Stayed fairly level."
+          ],
+          [
+            "12:30",
+            "meal",
+            "quinoa",
+            "From your plan",
+            {
+              "e": "good"
+            },
+            "Rose gently."
+          ]
+        ],
+        "10": [
+          [
+            "8:20",
+            "meal",
+            "oats",
+            "From your plan",
+            {},
+            "Rose gently."
+          ],
+          [
+            "6:50",
+            "meal",
+            "stirfry",
+            "From your plan",
+            {},
+            "Stayed fairly level."
+          ]
+        ]
+      }
+    },
+    "nina": {
+      "name": "Nina Patel",
+      "first": "Nina",
+      "initial": "N",
+      "tint": "#A0EBD9",
+      "summary": "Regular 31-day cycle, follicular day 8. Fitbit connected, no CGM. Two synthetic cycles.",
+      "cycle": {
+        "mode": "regular",
+        "len": 31,
+        "starts": [
+          7,
+          38
+        ],
+        "historyLens": [
+          31,
+          31
+        ],
+        "historyCycles": 2
+      },
+      "devices": {
+        "fitbit": "on"
+      },
+      "wearable": "Fitbit",
+      "wearShort": "Fitbit",
+      "cgm": null,
+      "prefs": {
+        "diet": "veg",
+        "allergy": {},
+        "dislike": {},
+        "extra": [],
+        "time": "15",
+        "goals": [
+          "energy",
+          "plants"
+        ],
+        "skill": "ok"
+      },
+      "energy": 3,
+      "glucose": null,
+      "rec": {
+        "slot": 1,
+        "key": "quinoa",
+        "label": "Lunch idea"
+      },
+      "plan": {
+        "16": [
+          "oats",
+          "quinoa",
+          "apple",
+          "chili"
+        ],
+        "17": [
+          "tacos",
+          "quinoa",
+          "orange",
+          "lentil"
+        ],
+        "18": [
+          "oats",
+          "lentil",
+          "seeds",
+          "chili"
+        ],
+        "19": [
+          "parfait",
+          "quinoa",
+          "apple",
+          "lentil"
+        ],
+        "20": [
+          "tacos",
+          "lentil",
+          "orange",
+          "chili"
+        ]
+      },
+      "tip": "Energy often feels steadier in this phase. Pair lunch grains with chickpeas or eggs to stay full into the afternoon.",
+      "health": {
+        "sleep": "8h 36m",
+        "sleepNote": "About your usual",
+        "rhr": "72 bpm",
+        "rhrNote": "Lower in this phase, as is common",
+        "hrv": "52 ms",
+        "hrvNote": "About your usual",
+        "temp": "+0.1°F",
+        "tempNote": "Close to your baseline, as expected before ovulation",
+        "line": "Slept 8.6 hours. Resting heart rate 72.",
+        "sleepHours": 8.6,
+        "restingHr": 72,
+        "sleepNights": [
+          11.1,
+          9.9,
+          6.7,
+          10.4,
+          7.5,
+          9.3,
+          7.1,
+          9.9,
+          8.9,
+          8.4,
+          8.7,
+          8.9,
+          9.1,
+          6.1
+        ]
+      },
+      "insights": {
+        "cycles": 2,
+        "eyebrow": "From your last 2 cycles",
+        "title": "Your energy tends to rise through the first half of your cycle.",
+        "text": "Based on your Fitbit and check-ins. You sleep about 8.6 hours on most nights.",
+        "available": [
+          "energy",
+          "sleep",
+          "hr",
+          "sym"
+        ]
+      },
+      "diary": {
+        "16": [
+          [
+            "8:00",
+            "meal",
+            "oats",
+            "From your plan",
+            {
+              "e": "good"
+            },
+            null
+          ]
+        ],
+        "15": [
+          [
+            "7:50",
+            "meal",
+            "tacos",
+            "From your plan",
+            {
+              "e": "good",
+              "s": "very"
+            },
+            null
+          ],
+          [
+            "9:30",
+            "check",
+            "Energy good · Sleep rested"
+          ],
+          [
+            "12:30",
+            "meal",
+            "quinoa",
+            "From your plan",
+            {
+              "s": "very"
+            },
+            null
+          ],
+          [
+            "7:15",
+            "meal",
+            "chili",
+            "From your plan",
+            {},
+            null
+          ]
+        ],
+        "14": [
+          [
+            "8:05",
+            "meal",
+            "parfait",
+            "From your plan",
+            {},
+            null
+          ],
+          [
+            "12:45",
+            "meal",
+            "lentil",
+            "From your plan",
+            {
+              "e": "good"
+            },
+            null
+          ]
+        ],
+        "13": [
+          [
+            "8:30",
+            "meal",
+            "oats",
+            "From your plan",
+            {},
+            null
+          ],
+          [
+            "5:00",
+            "check",
+            "Energy okay · Mild cramps"
+          ],
+          [
+            "7:00",
+            "meal",
+            "lentil",
+            "From your plan",
+            {},
+            null
+          ]
+        ],
+        "12": [
+          [
+            "9:10",
+            "meal",
+            "tacos",
+            "From your plan",
+            {},
+            null
+          ]
+        ],
+        "11": [],
+        "10": [
+          [
+            "8:00",
+            "meal",
+            "oats",
+            "From your plan",
+            {},
+            null
+          ],
+          [
+            "12:20",
+            "meal",
+            "quinoa",
+            "From your plan",
+            {},
+            null
+          ]
+        ]
+      }
+    },
+    "alex": {
+      "name": "Alex Morgan",
+      "first": "Alex",
+      "initial": "A",
+      "tint": "#F1C5D3",
+      "summary": "Variable cycles of 25 to 33 days, phase uncertain. Fitbit connected, no CGM. Three variable synthetic cycles.",
+      "cycle": {
+        "mode": "variable",
+        "len": 30,
+        "minLen": 25,
+        "maxLen": 33,
+        "starts": [
+          -4,
+          29
+        ],
+        "historyLens": [
+          25,
+          30,
+          33
+        ],
+        "historyCycles": 3
+      },
+      "devices": {
+        "fitbit": "on"
+      },
+      "wearable": "Fitbit",
+      "wearShort": "Fitbit",
+      "cgm": null,
+      "prefs": {
+        "diet": "pesc",
+        "allergy": {},
+        "dislike": {},
+        "extra": [],
+        "time": "20",
+        "goals": [
+          "energy",
+          "planning"
+        ],
+        "skill": "ok"
+      },
+      "energy": 2,
+      "glucose": null,
+      "rec": {
+        "slot": 3,
+        "key": "salmonveg",
+        "label": "Tonight's idea"
+      },
+      "plan": {
+        "16": [
+          "oats",
+          "lentil",
+          "seeds",
+          "salmonveg"
+        ],
+        "17": [
+          "tacos",
+          "quinoa",
+          "orange",
+          "salmon"
+        ],
+        "18": [
+          "parfait",
+          "lentil",
+          "apple",
+          "chili"
+        ],
+        "19": [
+          "oats",
+          "quinoa",
+          "seeds",
+          "salmonveg"
+        ],
+        "20": [
+          "tacos",
+          "lentil",
+          "orange",
+          "salmon"
+        ]
+      },
+      "tip": "You said energy is low today. A quick, warm dinner counts, and it's fine to keep things simple.",
+      "health": {
+        "sleep": "7h 25m",
+        "sleepNote": "A little less than your usual",
+        "rhr": "71 bpm",
+        "rhrNote": "Within your usual range",
+        "hrv": "38 ms",
+        "hrvNote": "A little lower than your usual",
+        "temp": "+0.2°F",
+        "tempNote": "Shifts are less clear with variable cycles, so tide doesn't use them to label your phase yet",
+        "line": "Slept 7h 25m. Resting heart rate 71.",
+        "sleepHours": 7.4,
+        "restingHr": 71,
+        "sleepNights": [
+          7.8,
+          8.3,
+          6.7,
+          8.5,
+          7.5,
+          4.9,
+          5.3,
+          5.5,
+          7.5,
+          8.2,
+          9.5,
+          4.9,
+          4.9,
+          7.2
+        ]
+      },
+      "insights": {
+        "cycles": 3,
+        "eyebrow": "From what you've told tide",
+        "title": "Your cycles vary a lot, from 25 to 33 days.",
+        "text": "So tide leans on your check-ins rather than phase estimates. Low-energy days show up most in the first week after your period starts.",
+        "available": [
+          "energy",
+          "sym"
+        ]
+      },
+      "diary": {
+        "16": [
+          [
+            "8:30",
+            "meal",
+            "oats",
+            "From your plan",
+            {
+              "e": "low"
+            },
+            null
+          ],
+          [
+            "9:00",
+            "check",
+            "Energy low · Hunger some"
+          ]
+        ],
+        "15": [
+          [
+            "9:00",
+            "check",
+            "Energy low · Sleep restless"
+          ],
+          [
+            "12:50",
+            "meal",
+            "lentil",
+            "From your plan",
+            {
+              "s": "some"
+            },
+            null
+          ],
+          [
+            "7:30",
+            "meal",
+            "salmon",
+            "From your plan",
+            {
+              "s": "very"
+            },
+            null
+          ]
+        ],
+        "14": [
+          [
+            "8:40",
+            "meal",
+            "tacos",
+            "From your plan",
+            {},
+            null
+          ],
+          [
+            "10:15",
+            "check",
+            "Energy okay"
+          ],
+          [
+            "7:10",
+            "meal",
+            "chili",
+            "From your plan",
+            {},
+            null
+          ]
+        ],
+        "13": [
+          [
+            "11:00",
+            "other",
+            "Toast and coffee",
+            "Added by you",
+            {},
+            null
+          ],
+          [
+            "7:45",
+            "meal",
+            "salmonveg",
+            "From your plan",
+            {
+              "e": "good"
+            },
+            null
+          ]
+        ],
+        "12": [
+          [
+            "9:20",
+            "check",
+            "Energy low · Cramps"
+          ]
+        ],
+        "11": [
+          [
+            "8:10",
+            "meal",
+            "parfait",
+            "From your plan",
+            {},
+            null
+          ]
+        ],
+        "10": []
+      }
+    },
+    "sophie": {
+      "name": "Sophie Williams",
+      "first": "Sophie",
+      "initial": "S",
+      "tint": "#B6D9F5",
+      "summary": "New user with no cycle history. No connected devices. Energy not reported yet.",
+      "cycle": {
+        "mode": "none",
+        "len": 28,
+        "starts": [],
+        "historyLens": [],
+        "historyCycles": 0
+      },
+      "devices": {},
+      "wearable": null,
+      "wearShort": null,
+      "cgm": null,
+      "prefs": {
+        "diet": "all",
+        "allergy": {},
+        "dislike": {},
+        "extra": [],
+        "time": "10-20",
+        "goals": [
+          "energy",
+          "new"
+        ],
+        "skill": "new"
+      },
+      "energy": null,
+      "glucose": null,
+      "rec": {
+        "slot": 0,
+        "key": "oats",
+        "label": "Breakfast idea"
+      },
+      "plan": {
+        "16": [
+          "oats",
+          "wrap",
+          "apple",
+          "stirfry"
+        ],
+        "17": [
+          "tacos",
+          "quinoa",
+          "orange",
+          "chili"
+        ],
+        "18": [
+          "oats",
+          "wrap",
+          "seeds",
+          "salmon"
+        ],
+        "19": [
+          "parfait",
+          "lentil",
+          "apple",
+          "stirfry"
+        ],
+        "20": [
+          "tacos",
+          "quinoa",
+          "orange",
+          "chili"
+        ]
+      },
+      "tip": "Start simple. A breakfast with fiber and a little protein helps many people feel steady through the morning.",
+      "health": null,
+      "insights": {
+        "cycles": 0,
+        "eyebrow": "Getting started",
+        "title": "Nothing to show yet.",
+        "text": "Check in for a few weeks and log your period. Patterns appear after about two cycles.",
+        "available": []
+      },
+      "diary": {
+        "16": [],
+        "15": [],
+        "14": [],
+        "13": [],
+        "12": [],
+        "11": [],
+        "10": []
+      }
+    }
+  },
+  "derived": {
+    "source": "MCPHASES",
+    "minParticipants": 5,
+    "seed": 6998,
+    "personas": {
+      "alex": {
+        "segment": "variable_cycles",
+        "participants": 10,
+        "suppressed": false,
+        "filled": [
+          "cycle.len",
+          "cycle.minLen",
+          "cycle.maxLen",
+          "cycle.historyLens",
+          "health.sleep",
+          "health.sleepHours",
+          "health.sleepNights",
+          "health.rhr",
+          "health.restingHr",
+          "energy"
+        ],
+        "shareCyclesFromMiraLabels": 0.4
+      },
+      "maya": {
+        "segment": "full_coverage_regular",
+        "participants": 26,
+        "suppressed": false,
+        "filled": [
+          "cycle.len",
+          "cycle.historyLens",
+          "health.sleep",
+          "health.sleepHours",
+          "health.sleepNights",
+          "health.rhr",
+          "health.restingHr",
+          "glucose",
+          "energy"
+        ],
+        "shareCyclesFromMiraLabels": 0.0
+      },
+      "nina": {
+        "segment": "wearable_no_cgm",
+        "participants": 14,
+        "suppressed": false,
+        "filled": [
+          "cycle.len",
+          "cycle.historyLens",
+          "health.sleep",
+          "health.sleepHours",
+          "health.sleepNights",
+          "health.rhr",
+          "health.restingHr"
+        ],
+        "shareCyclesFromMiraLabels": 1.0
+      },
+      "sophie": {
+        "segment": "no_cycle_boundaries",
+        "participants": 2,
+        "suppressed": true,
+        "filled": []
+      }
+    }
+  }
+}
