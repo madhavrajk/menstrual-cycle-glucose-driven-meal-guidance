@@ -4,19 +4,18 @@ Requests come from a browser, so every field is checked here. A bad one raises V
 which the server turns into a 400.
 """
 
-from mealguide.app import service
+from mealguide.app import personas, service
 from mealguide.guidance.forecast import RISK_THRESHOLD, TARGETS
 from mealguide.models.configs import SYMPTOMS
 
 NUTRIENTS = ("energy_kcal", "protein_g", "fiber_g", "iron_mg", "calcium_mg")
-DEFAULT_PERSON, DEFAULT_DAY = 8, 55  # known phase, a diary entry, and a forecast that fires
+DEFAULT_PERSON = "maya"  # every signal, a known phase, and a forecast that fires
 
 
 def options(_: dict) -> dict:
-    return {"wearers": [{"id": p, "first_day": service.days(p)[0], "last_day": service.days(p)[-1]}
-                        for p in service.wearers()],
-            "default_person": DEFAULT_PERSON, "default_day": DEFAULT_DAY,
-            "default_profile": service.DEFAULT_PROFILE, "symptoms": SYMPTOMS,
+    return {"wearers": [p | {"profile": service.DEFAULT_PROFILE | p["profile"]}
+                        for p in personas.people()],
+            "default_person": DEFAULT_PERSON, "symptoms": SYMPTOMS,
             "labels": service.LABELS, "scores": service.SCORES, "logged_at": service.LOGGED_AT,
             "allergens": service.allergen_options(), "activity": service.activity_options(),
             "threshold": RISK_THRESHOLD, "llm_ready": service.llm_ready(), "study": _study()}
@@ -34,7 +33,8 @@ def today(req: dict) -> dict:
         "day": day,
         "cycle": {"phase": cycle.phase, "day": cycle.day, "length": cycle.length,
                   "segments": cycle.segments if known else (),
-                  "next_period_in": cycle.length - cycle.day + 1 if known else None},
+                  "next_period_in": cycle.length - cycle.day + 1 if known else None,
+                  "window": cycle.window},
         "scores": view.scores,
         "risks": [{"target": t, "label": service.LABELS[t], "risk": view.forecast.risks[t]}
                   for t in sorted(view.forecast.risks, key=view.forecast.risks.get, reverse=True)],
@@ -86,10 +86,10 @@ ROUTES = {"/api/options": options, "/api/today": today, "/api/plan": plan,
           "/api/recipe-count": recipe_count}
 
 
-def _who(req: dict) -> tuple[int, int, dict]:
+def _who(req: dict) -> tuple[str, int, dict]:
     person, day = req.get("person"), req.get("day")
     if person not in service.wearers() or day not in service.days(person):
-        raise ValueError("unknown simulated wearer or day")
+        raise ValueError("unknown simulated person or day")
     given = {d: req.get(d) is not False for d in ("cgm", "watch")}
     period = req.get("period")
     if period is not None and (type(period) is not int or not day - 2 <= period <= day

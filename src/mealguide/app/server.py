@@ -71,7 +71,8 @@ def main() -> None:
     args = parser.parse_args()
 
     print("Preparing the synthetic data and models...", flush=True)
-    view = service.outlook(api.DEFAULT_PERSON, api.DEFAULT_DAY)  # fit once, before any request
+    for person in service.wearers():  # fit once, before any request
+        view = service.outlook(person, service.days(person)[-1])
     service.meal_plan(service.DEFAULT_PROFILE, view.forecast)
     try:
         server = make_server(args.port)

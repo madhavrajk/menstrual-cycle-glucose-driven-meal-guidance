@@ -50,7 +50,7 @@ let cycle = {};
 
 export function Cycle(go) {
   cycle.month ??= 0; cycle.sel ??= s.store.day; cycle.pick ??= 0;
-  const { cycle: now, history } = s.view, known = c.known(), wa = c.angle(), today = s.store.day;
+  const { cycle: now, history } = s.view, known = c.known(), vary = c.unclear(), wa = c.angle(), today = s.store.day;
   const base = new Date(), first = new Date(base.getFullYear(), base.getMonth() + cycle.month, 1, 12);
   const size = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), offset = Math.round((first - s.dateOf(today)) / 864e5);
   const cells = Array.from({ length: first.getDay() }, () => ({ blank: true, real: false }));
@@ -70,9 +70,9 @@ export function Cycle(go) {
     : logged ? "You logged your period on this day." : p ? `${p.name} phase, estimated from your logged periods.` : "No phase estimate for this day.";
   const health = d.past ? [["Sleep", d.past.sleep_h && c.hm(d.past.sleep_h)], ["Resting heart rate", d.past.resting_hr && `${d.past.resting_hr} bpm`]].filter(([, v]) => v) : [];
   return {
-    subtitle: known ? `Next period likely around ${c.nextPeriod()}` : now.length ? `Past your usual ${now.length} days` : "Log a period to start predictions",
+    subtitle: vary ? vary.dates : known ? `Next period likely around ${c.nextPeriod()}` : now.length ? `Past your usual ${now.length} days` : "Log a period to start predictions",
     phaseName: known ? c.PH[now.phase].name : "Still learning", phaseTint: known ? c.PH[now.phase].fill : "#EAF3F8", dayText: now.day ? `day ${now.day}` : "day ?",
-    dayOf: known ? `of about ${now.length}` : "of your cycle", ringBg: c.ring(false), ringOp: known ? 1 : 0.45, ringMark: known ? 1 : 0,
+    dayOf: known ? `of about ${now.length}` : vary ? `of ${vary.lengths}` : "of your cycle", ringBg: c.ring(false), ringOp: known ? 1 : 0.45, ringMark: known ? 1 : 0,
     mx: (130 + 117 * Math.cos(wa) - 13).toFixed(1), my: (130 + 117 * Math.sin(wa) - 13).toFixed(1),
     wheelLabel: known ? `Cycle wheel, day ${now.day} of about ${now.length}, ${c.PH[now.phase].name} phase` : "Cycle phase not known yet",
     legend: Object.entries(c.PH).map(([k, v]) => ({ name: v.name, fill: v.fill, weight: known && k === now.phase ? 800 : 500, open: () => {} })),
@@ -82,7 +82,7 @@ export function Cycle(go) {
     selFill: (p ?? c.NO_PHASE).fill, selMark: (p ?? c.NO_PHASE).mark, selPhase: p ? `${p.name}${d.n ? `, day ${d.n}` : ""}` : "Phase not known",
     selText: felt.length ? `${text} You also logged ${c.listed(felt)}.` : text, hasMeals: false, selMeals: [],
     hasHealth: health.length > 0, selHealth: health.map(([label, val]) => ({ label, val })), hasDiary: cycle.sel <= today && cycle.sel > today - 7,
-    certainty: s.store.period ? "Thanks. Predictions moved to match." : now.length ? `Based on your completed cycles, about ${now.length} days.` : "We're still learning your rhythm.",
+    certainty: s.store.period ? "Thanks. Predictions moved to match." : vary ? vary.why : now.length ? `Based on your completed cycles, about ${now.length} days.` : "We're still learning your rhythm.",
     logCta: s.store.period ? "Edit period log" : "Log period", logOpen: !!cycle.log, openLog: () => { cycle.log = true; }, closeLog: () => { cycle.log = false; },
     startOpts: [0, 1, 2].filter((n) => history.some((h) => h.day === today - n)).map((n) => c.sheetChip(["Today", "Yesterday"][n] ?? c.date(s.dateOf(today - n), { weekday: "short", month: "short", day: "numeric" }), cycle.pick === n, () => { cycle.pick = n; })),
     flowOpts: FLOW.map((l) => c.sheetChip(l, cycle.flow === l, () => { cycle.flow = cycle.flow === l ? null : l; })),

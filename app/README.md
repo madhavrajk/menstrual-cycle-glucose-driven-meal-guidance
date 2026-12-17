@@ -1,7 +1,7 @@
 # tide
 
-The tide app: Ava's final "tide v4" screens running on this project's own models. It shows simulated
-people only and cannot read `MCPHASES_HOME`.
+The tide app: Ava's final "tide v4" screens running on this project's own models. It shows
+our four fictional [personas](../PERSONAS.md) only and cannot read `MCPHASES_HOME`.
 
 ```bash
 make app             # opens http://localhost:8500; first run creates data/synthetic/ if needed
@@ -40,7 +40,9 @@ The files differ from the prototype only where the app needs it:
 - Preferences: the portions step, which sizes meals, is put together from her own controls. Dislikes,
   goals and cooking comfort aren't asked because the planner doesn't use them.
 - Check-in: four questions, because the models read four scores. Cramps reuses her energy icons.
-- Settings: the demo controls pick a simulated person and day.
+- Settings: the demo controls pick a persona (Maya, Nina, Alex or Sophie) and a day. Their names and initials
+  replace "Maya" and "M" on the screens.
+- Today and Cycle: for cycles that vary a lot, the next period is a window of dates, as in her prototype.
 - `How.html` (study results) has no v4 version and is put together from her Settings pieces.
 - Discover, Insights, Weekly rhythm, the phase guide, Connect devices and the missing-data board
   aren't in the working app, only in the walkthrough.
@@ -55,7 +57,7 @@ She drew 12 dishes for 50 recipes, so each recipe shows the closest one (`js/com
 | Check-in, energy buttons | Scores that go into the model, so the forecast and tomorrow's meals change |
 | Meals, Recipe, Grocery list | The checked plan from `guidance/plan.py`; every swap fits the person |
 | Cycle | Logged periods, estimates and predictions; "Log period" works the phase out again |
-| Diary, Health data | The simulated person's check-ins, watch signals and glucose |
+| Diary, Health data | The persona's check-ins, watch signals and glucose (`personas.json`, with earlier days made up around it) |
 | How tide works | The study's results, read from `results/` |
 
 Glucose appears only with a connected sensor and is never estimated from the watch. A missing reading
@@ -68,4 +70,5 @@ Settings also offers the local AI planner; a plan that fails a check falls back 
 ## Code
 
 `js/food.js`, `js/body.js` and `js/setup.js` work out each screen's values. They ask
-`src/mealguide/app/api.py` (JSON) for data, which calls `service.py` (logic). `server.py` serves it.
+`src/mealguide/app/api.py` (JSON) for data, which calls `service.py` (logic). `personas.py`
+turns `personas.json` into each person's days. `server.py` serves it.

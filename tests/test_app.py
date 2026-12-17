@@ -6,20 +6,21 @@ import threading
 import urllib.error
 import urllib.request
 
-import pandas as pd
 import pytest
 
 from mealguide import paths, synthetic
-from mealguide.app import api, server, service
+from mealguide.app import api, personas, server, service
 from mealguide.guidance.checks import check_plan
 from mealguide.guidance.claims import audit, n_unsupported
 from mealguide.guidance.forecast import triggers
 from mealguide.guidance.plan import preferences
-from mealguide.models import step2
 from mealguide.models.configs import SYMPTOMS
 
-CACHED = (service._forecaster, service._glucose)
-WHO = {"person": 8, "day": 55}
+CACHED = (service._forecaster, service._people)
+PERSONAS = json.loads((paths.REPO_ROOT / "personas.json").read_text())["personas"]
+TODAY = {p["id"]: p["last_day"] for p in personas.people()}
+MAYA = TODAY["maya"]
+WHO = {"person": "maya", "day": MAYA}
 NONE_LOGGED = dict.fromkeys(SYMPTOMS, 0)
 
 
@@ -39,41 +40,87 @@ def synthetic_dir(tmp_path_factory):
     mp.undo()
 
 
+# --- People ------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("key", PERSONAS)
+def test_app_shows_the_numbers_in_personas_json(key):
+    p = PERSONAS[key]
+    who = next(w for w in api.options({})["wearers"] if w["id"] == key)
+    assert who["name"] == p["first"]
+    assert who["cgm"] == (p["glucose"] is not None) and who["watch"] == (p["health"] is not None)
+    out = api.today({"person": key, "day": TODAY[key]})
+    now, cycle, health = out["history"][-1], p["cycle"], p["health"]
+    assert now["glucose"] == p["glucose"]
+    if health is None:
+        assert out["signals"] == [] and now["sleep_h"] is None and now["resting_hr"] is None
+    else:
+        hours, minutes = divmod(round(now["sleep_h"] * 60), 60)
+        assert f"{hours}h {minutes:02d}m" == health["sleep"]
+        assert f"{now['resting_hr']:.0f} bpm" == health["rhr"]
+        assert f"{now['hrv']:.0f} ms" == health["hrv"]
+        nights = [h["sleep_h"] for h in out["history"][-15:-1]]
+        assert nights == pytest.approx(health["sleepNights"], abs=0.01)
+    assert out["scores"]["fatigue"] == {None: None, 1: 3, 2: 2, 3: 1, 4: 0}[p["energy"]]
+    if not cycle["starts"]:
+        assert out["cycle"]["day"] is None
+        return
+    assert out["cycle"]["day"] == 45 - cycle["starts"][-1] + 1
+    begins = [h["day"] for h in out["history"] if h["cycle_day"] == 1]
+    assert [b - a for a, b in zip(begins, begins[1:], strict=False)] == cycle["historyLens"]
+
+
+def test_variable_cycles_get_a_window_and_no_phase():
+    alex, cycle = {"person": "alex", "day": TODAY["alex"]}, PERSONAS["alex"]["cycle"]
+    out = api.today(alex)
+    assert out["cycle"]["phase"] == "Unknown" and out["cycle"]["next_period_in"] is None
+    assert [d + out["cycle"]["day"] - 1 for d in out["cycle"]["window"]] == \
+        [cycle["minLen"], cycle["maxLen"]]
+    assert all(h["phase"] == "Unknown" for h in out["history"])
+    assert api.today(alex | {"period": alex["day"]})["cycle"]["window"] is None
+    assert all(api.today({"person": p, "day": TODAY[p]})["cycle"]["window"] is None
+               for p in ("maya", "nina", "sophie"))
+
+
+def test_survey_starts_from_each_persons_own_answers():
+    given = {p["id"]: p["profile"] for p in personas.people()}
+    assert given == {
+        "maya": {"diet": "omnivore", "allergies": ["peanuts"], "max_active_min": 35},
+        "nina": {"diet": "vegetarian", "allergies": [], "max_active_min": 15},
+        "alex": {"diet": "vegetarian", "allergies": [], "max_active_min": 20},  # pescatarian
+        "sophie": {"diet": "omnivore", "allergies": [], "max_active_min": 20}}
+
+
+def test_nobody_in_the_app_is_in_the_training_data():
+    assert not set(service._forecaster().table["id"].astype(str)) & set(service.wearers())
+
+
 # --- Forecasts ---------------------------------------------------------------------------
 
 
 def test_own_diary_as_check_in_changes_nothing():
-    for day in (20, 54, 55):  # includes a day with no diary entry
-        plain = service.outlook(8, day)
+    for day in (20, MAYA - 2, MAYA):  # includes a day with no diary entry
+        plain = service.outlook("maya", day)
         assert plain.forecast.day == day + 1
-        assert service.outlook(8, day, service.diary(8, day)).forecast == plain.forecast
+        assert service.outlook("maya", day, service.diary("maya", day)).forecast == plain.forecast
 
 
 def test_unlogged_day_is_not_treated_as_zero():
-    rows = service._forecaster().rows
+    rows = service._people()[0]
     person, day = next((p, d) for p in service.wearers() for d in service.days(p)
-                       if pd.isna(rows.loc[(p, d), "cramps_score"]))
+                       if rows.loc[(p, d), [f"{s}_score" for s in SYMPTOMS]].isna().all())
     assert set(service.diary(person, day).values()) == {None}
     plain = service.outlook(person, day).forecast
     assert service.outlook(person, day, NONE_LOGGED).forecast.risks != plain.risks
 
 
 def test_check_in_changes_triggers_and_risk_but_not_the_shared_data():
-    before = service.outlook(8, 55)
-    low, high = (service.outlook(8, 55, NONE_LOGGED | {"cramps": c}) for c in (0, 5))
+    before = service.outlook("maya", MAYA)
+    low, high = (service.outlook("maya", MAYA, NONE_LOGGED | {"cramps": c}) for c in (0, 5))
     assert "cramps" in high.forecast.logged and "cramps" not in low.forecast.logged
     assert high.forecast.risks["cramps"] > low.forecast.risks["cramps"]
-    service.outlook(8, 55, cgm=False, watch=False)
-    assert service.outlook(8, 55) == before
-
-
-def test_forecasts_come_from_models_that_never_saw_the_wearer(monkeypatch):
-    seen = []
-    monkeypatch.setattr("mealguide.models.forecast_api.fit_headline",
-                        lambda *a: seen.append(a[3]) or step2.fit_headline(*a))
-    service._forecaster.cache_clear()
-    service.outlook(3, 40)
-    assert seen and set(seen) == {3}
+    service.outlook("maya", MAYA, cgm=False, watch=False)
+    assert service.outlook("maya", MAYA) == before
 
 
 def test_glucose_is_never_shown_or_forecast_without_a_cgm():
@@ -96,7 +143,7 @@ def test_history_never_includes_later_days():
 
 def test_phase_is_shown_only_when_known():
     for person in service.wearers():
-        for day in (1, 30, 60):
+        for day in (1, TODAY[person] // 2, TODAY[person]):
             cycle = api.today({"person": person, "day": day})["cycle"]
             assert bool(cycle["segments"]) == (cycle["phase"] != "Unknown")
             assert (cycle["next_period_in"] is None) == (cycle["phase"] == "Unknown")
@@ -104,11 +151,11 @@ def test_phase_is_shown_only_when_known():
 
 def test_logging_a_period_restarts_the_cycle_but_not_the_shared_data():
     before = api.today(WHO)
-    after = api.today(WHO | {"period": 54})
+    after = api.today(WHO | {"period": MAYA - 1})
     assert before["cycle"]["phase"] == "Luteal"
     assert after["cycle"]["phase"] == "Menstrual" and after["cycle"]["day"] == 2
-    assert [h["day"] for h in after["history"] if h["period"]][-2:] == [54, 55]
-    assert after["history"][:53] == before["history"][:53]
+    assert [h["day"] for h in after["history"] if h["period"]][-2:] == [MAYA - 1, MAYA]
+    assert after["history"][:MAYA - 2] == before["history"][:MAYA - 2]
     assert api.today(WHO) == before
 
 
@@ -137,7 +184,7 @@ def test_every_reason_the_app_shows_passes_the_claims_audit():
 
 def test_reasons_only_name_triggers_whose_cards_were_used():
     scores = {"fatigue": 3, "cramps": 4, "bloating": 2, "cravings": 3}
-    view = service.outlook(8, 55, scores)
+    view = service.outlook("maya", MAYA, scores)
     assert "unstable_glucose" in [t.target for t in view.triggers]
     out = api.plan(WHO | {"profile": {}, "scores": scores})
     assert {r["target"] for r in out["reasons"]} == {c["target"] for c in out["cards"]}
@@ -145,7 +192,7 @@ def test_reasons_only_name_triggers_whose_cards_were_used():
 
 
 def test_luteal_portions_card_stays_hidden_while_the_rule_is_off():
-    views = [service.outlook(p, d) for p in (2, 8) for d in service.days(p)]
+    views = [service.outlook(p, d) for p in ("maya", "nina") for d in service.days(p)]
     quiet = next(v for v in views if v.forecast.phase == "Luteal"
                  and [t.target for t in triggers(v.forecast)] == ["luteal"])
     plan = service.meal_plan(service.DEFAULT_PROFILE, quiet.forecast)
@@ -153,8 +200,9 @@ def test_luteal_portions_card_stays_hidden_while_the_rule_is_off():
 
 
 def test_app_refuses_the_ungrounded_planner():
+    forecast = service.outlook("maya", MAYA).forecast
     with pytest.raises(ValueError):
-        service.meal_plan(service.DEFAULT_PROFILE, service.outlook(8, 55).forecast, "ungrounded")
+        service.meal_plan(service.DEFAULT_PROFILE, forecast, "ungrounded")
 
 
 def test_falls_back_to_rules_when_the_local_model_is_unreachable(monkeypatch):
@@ -167,10 +215,10 @@ def test_falls_back_to_rules_when_the_local_model_is_unreachable(monkeypatch):
 
 
 @pytest.mark.parametrize("request_", [
-    {"person": 99, "day": 5}, {"person": 8, "day": 61}, {},
+    {"person": 8, "day": 5}, {"person": "maya", "day": MAYA + 1}, {},
     WHO | {"scores": {"cramps": 2}}, WHO | {"scores": NONE_LOGGED | {"cramps": 6}},
     WHO | {"scores": NONE_LOGGED | {"cramps": True}},
-    WHO | {"period": 56}, WHO | {"period": 40}, WHO | {"period": "54"},
+    WHO | {"period": MAYA + 1}, WHO | {"period": 40}, WHO | {"period": str(MAYA)},
 ])
 def test_bad_days_and_scores_are_refused(request_):
     with pytest.raises(ValueError):
@@ -204,12 +252,25 @@ def _call(url, body=None):
         return e.code, e.read()
 
 
+def test_make_app_starts(monkeypatch, capsys):
+    class Stopped:
+        server_port = 1
+
+        def serve_forever(self):
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(server, "make_server", lambda port: Stopped())
+    monkeypatch.setattr("sys.argv", ["server", "--no-browser"])
+    server.main()
+    assert "tide is running" in capsys.readouterr().out
+
+
 def test_server_serves_the_app_and_its_data(address):
     assert b"<title>tide</title>" in _call(f"{address}/")[1]
     for path in ("tide.css", "js/main.js", "screens/Today.html", "images/done.png"):
         assert _call(f"{address}/{path}")[0] == 200
     status, body = _call(f"{address}/api/options", {})
-    assert status == 200 and json.loads(body)["default_person"] == 8
+    assert status == 200 and json.loads(body)["default_person"] == "maya"
     assert _call(f"{address}/api/today", WHO)[0] == 200
     assert _call(f"{address}/api/plan", WHO | {"profile": {"diet": "vegan"}})[0] == 200
 

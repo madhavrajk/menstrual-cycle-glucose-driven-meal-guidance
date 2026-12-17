@@ -1,7 +1,6 @@
 // Values the screens share. Colors and sizes are the ones in Ava's v4 files.
 import * as s from "./state.js";
 
-export const NAME = "Maya";
 export const SLOTS = ["breakfast", "lunch", "snack", "dinner"];
 export const PH = {
   Menstrual: { name: "Menstrual", fill: "#F1C5D3", mark: "#B9507A" },
@@ -70,7 +69,14 @@ export function ring(gap) {
   }).join(", ")})`;
 }
 export const angle = () => (known() ? ((s.view.cycle.day - 0.5) / s.view.cycle.length * 360 - 90) * Math.PI / 180 : 0);
-export const nextPeriod = () => date(s.dateOf(s.store.day + s.view.cycle.next_period_in));
+const ahead = (days) => date(s.dateOf(s.store.day + days));
+/** For cycles that vary a lot: the days the next period may start, and how long past cycles ran. */
+export function unclear() {
+  const { window: w, day } = s.view.cycle;
+  return w && { dates: `Next period likely between ${ahead(w[0])} and ${ahead(w[1])}`, lengths: `${w[0] + day - 1} to ${w[1] + day - 1}`,
+    why: `Your last cycles ran ${w[0] + day - 1} to ${w[1] + day - 1} days, so tide shows a window, not one date.` };
+}
+export const nextPeriod = () => ahead(s.view.cycle.next_period_in);
 
 /** The phase on any day: logged and estimated days from the data, later ones from the estimate. */
 export function phaseOn(day) {
@@ -87,7 +93,7 @@ export const preferences = () => {
 };
 export const phaseItem = () => ["estimate", known() ? "Estimated phase" : "Phase not known yet", known()
   ? `Day ${s.view.cycle.day}, ${PH[s.view.cycle.phase].name.toLowerCase()}. From your past period dates.`
-  : s.view.cycle.length ? `This cycle is past your usual ${s.view.cycle.length} days, so tide doesn't guess.`
+  : unclear() ? unclear().why : s.view.cycle.length ? `This cycle is past your usual ${s.view.cycle.length} days, so tide doesn't guess.`
     : "An estimate needs one complete cycle."];
 
 /** Tomorrow's forecast in words, with the model's numbers. */

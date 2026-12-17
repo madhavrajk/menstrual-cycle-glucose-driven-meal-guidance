@@ -4,8 +4,9 @@
     Step 2  tomorrow's risks          models/forecast_api.py
     Step 3  evidence cards and meals  guidance/plan.py
 
-The app runs on `data/synthetic/` only. Nothing here can read MCPHASES_HOME, so the app
-can be shown or deployed without exposing participant data.
+The app shows the four people in `personas.json` (see `personas.py`). Its models are trained on
+the synthetic cohort in `data/synthetic/`, which holds none of those four. Nothing here can read
+MCPHASES_HOME, so the app can be shown or deployed without exposing participant data.
 
 Days: the user is at the end of day `day` and looks ahead to `day + 1`. `get_forecast` calls
 that forecast day `day + 1`.
@@ -18,8 +19,9 @@ from functools import cache
 import pandas as pd
 import requests
 
-from mealguide import INTERVAL_1, paths, synthetic
-from mealguide.data.io import read_table, time_of_day
+from mealguide import paths, synthetic
+from mealguide.app import personas
+from mealguide.data.io import time_of_day
 from mealguide.guidance.checks import eligible
 from mealguide.guidance.forecast import Forecast, Trigger, triggers
 from mealguide.guidance.knowledge import ALLERGENS
@@ -75,6 +77,7 @@ class Cycle:
     day: int | None        # cycle day today, if a period start has been seen
     length: int | None     # estimated length, once one cycle is complete
     segments: tuple = ()   # (phase, first day, last day) for the estimated cycle
+    window: tuple | None = None  # days until the next period, earliest and latest, if it varies
 
 
 @dataclass(frozen=True)
@@ -111,24 +114,26 @@ def _knowledge() -> Knowledge:
 
 
 @cache
-def _glucose() -> pd.DataFrame:
-    ensure_data()
-    g = read_table("glucose", synthetic=True)
-    g = g[g["study_interval"] == INTERVAL_1]
-    hours = time_of_day(g["timestamp"]).dt.total_seconds() / 3600
-    return g.assign(hour=hours)[["id", "day_in_study", "hour", "glucose_value"]]
+def _people() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The four people's days, and their glucose readings with the hour of each."""
+    rows, glucose = personas.build()
+    hours = time_of_day(glucose["timestamp"]).dt.total_seconds() / 3600
+    return rows, glucose.assign(hour=hours)[["id", "day_in_study", "hour", "glucose_value"]]
 
 
-def wearers() -> list[int]:
-    return sorted(_forecaster().rows.index.get_level_values("id").unique().tolist())
+def wearers() -> list[str]:
+    return [p["id"] for p in personas.people()]
 
 
-def days(person: int) -> list[int]:
-    return sorted(_forecaster().rows.loc[person].index.tolist())
+def days(person: str) -> list[int]:
+    return sorted(_people()[0].loc[person].index.tolist())
 
 
 def _cycle(row: pd.Series) -> Cycle:
     day = None if pd.isna(row["calendar_day"]) else int(row["calendar_day"])
+    if pd.notna(row["window_from"]):  # too variable for a phase: a window, not one date
+        return Cycle("Unknown", day, None,
+                     window=tuple(int(row[c] - row.name[1]) for c in ("window_from", "window_to")))
     if pd.isna(row["calendar_cycle_length"]):
         return Cycle("Unknown", day, None)
     length = round(row["calendar_cycle_length"])
@@ -148,16 +153,16 @@ def _signals(row: pd.Series) -> tuple[Signal, ...]:
     return tuple(out)
 
 
-def diary(person: int, day: int) -> dict:
+def diary(person: str, day: int) -> dict:
     """The wearer's own 0-5 scores for that day. None means not logged, which is never 0."""
-    row = _forecaster().rows.loc[(person, day)]
+    row = _people()[0].loc[(person, day)]
     return {s: None if pd.isna(row[f"{s}_score"]) else int(row[f"{s}_score"]) for s in SYMPTOMS}
 
 
-def _rows(person: int, day: int, period: int | None) -> pd.DataFrame:
+def _rows(person: str, day: int, period: int | None) -> pd.DataFrame:
     """The wearer's days up to `day`. `period` is a period start the user just logged: it goes
     into the same calendar rule as the diary's own entries, and the phase is worked out again."""
-    rows = _forecaster().rows.loc[[person]]
+    rows = _people()[0].loc[[person]]
     rows = rows[rows.index.get_level_values("day_in_study") <= day]
     if period is None:
         return rows
@@ -166,13 +171,14 @@ def _rows(person: int, day: int, period: int | None) -> pd.DataFrame:
     rows.loc[since == -1, "flow_volume"] = "Not at all"  # the rule needs a clear start
     rows.loc[since.between(0, 4), "flow_volume"] = "Moderate"
     rows = calendar_phases(rows)
+    rows[["window_from", "window_to"]] = float("nan")  # a logged start replaces the window
     rows["phase_next"] = calendar_phase_at(rows["calendar_day"] + 1, rows["calendar_cycle_length"])
     for p in PHASES:
         rows[f"phase_next_{p}"] = (rows["phase_next"] == p).astype(float)
     return rows.set_index(["id", "day_in_study"])
 
 
-def outlook(person: int, day: int, scores: dict | None = None, *, cgm: bool = True,
+def outlook(person: str, day: int, scores: dict | None = None, *, cgm: bool = True,
             watch: bool = True, period: int | None = None) -> Outlook:
     """Phase, tomorrow's risks, and what fires, for one wearer at the end of `day`.
 
@@ -201,7 +207,7 @@ def outlook(person: int, day: int, scores: dict | None = None, *, cgm: bool = Tr
                    _signals(today), bool(pd.notna(today["glucose_cv"])))
 
 
-def history(person: int, day: int, *, cgm: bool = True, watch: bool = True,
+def history(person: str, day: int, *, cgm: bool = True, watch: bool = True,
             period: int | None = None) -> list[dict]:
     """One entry per day up to and including `day`. Nothing later, so the app can't peek."""
     rows = _rows(person, day, period).loc[person]
@@ -219,9 +225,9 @@ def history(person: int, day: int, *, cgm: bool = True, watch: bool = True,
             for d, r in rows.sort_index().iterrows()]
 
 
-def glucose_trace(person: int, day: int) -> pd.DataFrame:
+def glucose_trace(person: str, day: int) -> pd.DataFrame:
     """Today's CGM readings: hour (0-24) and mg/dL."""
-    g = _glucose()
+    g = _people()[1]
     g = g[(g["id"] == person) & (g["day_in_study"] == day)]
     return g[["hour", "glucose_value"]].rename(columns={"glucose_value": "mg_dl"})
 

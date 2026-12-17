@@ -2,12 +2,12 @@
 
 Tide is our cycle-aware nutrition prototype. We use four personas to show how the app should behave when the data behind it is rich, partial, irregular or missing.
 
-The personas are **synthetic**. Each one represents a group of MCPHASES participant-intervals that share a data-coverage and cycle pattern (a "segment"). The method below describes how a segment's aggregate statistics can fill in a fictional person's values. No persona is a real participant, and no individual record, id, date or time series is copied into the output.
+The personas are **fictional people based on real mcPHASES data**. Each one represents a group of participant-intervals that share a data-coverage and cycle pattern (a "segment"). Their cycle lengths, sleep, resting heart rate, glucose and energy come from that group's statistics wherever the data has them. We use only group-level statistics, as our [data rules](README.md#data-rules-physionet-data-use-agreement) require: no persona is a real participant, and no individual record, id, date or time series is copied into the output.
 
 - [`personas_template.json`](personas_template.json): the authored version of each persona (names, diet, cooking time, recommended meal, app scenario and example readings). Every value in it is an authored example.
 - [`scripts/build_personas.py`](scripts/build_personas.py): applies the method below to the processed mcPHASES outputs and writes `personas.json` (the template with data-derived values filled in) and `data/processed/persona_segments.csv` (segment-level aggregates only, kept out of git). The `derived` block in `personas.json` lists which fields came from the data and how many participants each segment has.
 
-Until someone runs the script on the real data, the persona values are the authored examples, not results from the data.
+The committed [`personas.json`](personas.json) was made from the real data. Maya, Nina and Alex use their group's statistics. Sophie's group has fewer than 5 people, so Sophie keeps the authored values. The tide app reads this file, so it shows the same four people and numbers (see [The personas in the app](#the-personas-in-the-app)).
 
 ## Method
 
@@ -49,22 +49,24 @@ While preparing MCPHASES we found a few things that shaped the app:
 
 ## The personas
 
-The numbers below are the authored defaults. "Segment median", "segment fatigue" and "percentile window" mark the values the script replaces with segment statistics. Energy maps the segment's median fatigue (0 "not at all" to 5 "very high") to the app's scale: under 1 great, under 2 good, under 3.5 okay (so "moderate" fatigue shows as okay), otherwise low. Sleep is the longest main sleep each night, so a night recorded twice is counted once. Example nights of sleep are sampled with a fixed seed around the segment median, using the segment's typical night-to-night spread.
+These are the current values in `personas.json`. **Bold** values come from mcPHASES group statistics, and the rest are authored. Energy maps the segment's median fatigue (0 "not at all" to 5 "very high") to the app's scale: under 1 great, under 2 good, under 3.5 okay (so "moderate" fatigue shows as okay), otherwise low. Sleep is the longest main sleep each night, so a night recorded twice is counted once. Example nights of sleep are sampled with a fixed seed around the segment median, using the segment's typical night-to-night spread.
 
 | | Maya Chen | Nina Patel | Alex Morgan | Sophie Williams |
 |---|---|---|---|---|
 | Segment | Full coverage, regular | Wearable, no CGM | Variable cycles | No usable cycle boundaries |
-| Cycle | Segment median (default 28 days) | Segment median (default 30 days) | 10th to 90th percentile window (default 24 to 39 days) | No history |
+| People in the segment | 26 | 14 | 10 | Fewer than 5 |
+| Cycle | **30 days** | **31 days** | **25 to 33 days** (10th to 90th percentile) | No history |
 | Today in the prototype | Day 22, luteal | Day 8, follicular | Day 17 since period, phase uncertain | Unknown |
 | Devices | Fitbit, CGM | Fitbit | Fitbit | None |
-| Glucose | Segment median (default 103 mg/dL) | Not available | Not available | Not available |
-| Sleep, resting HR | Segment medians | Segment medians (default sleep 7.2 hours) | Segment medians | Not available |
-| Energy | From segment fatigue (default moderate) | From segment fatigue (default good) | From segment fatigue (default low) | Not reported yet |
+| Glucose | **112 mg/dL** | Not available | Not available | Not available |
+| Sleep | **6h 43m** | **8h 36m** | **7h 25m** | Not available |
+| Resting heart rate | **66 bpm** | **72 bpm** | **71 bpm** | Not available |
+| Energy | **Okay** | Good (authored: no usable diary data in this segment) | **Okay** | Not reported yet |
 | Diet (authored) | Omnivore, peanut allergy | Vegetarian | Pescatarian | Omnivore |
 | Cooking time (authored) | About 35 minutes | About 15 minutes | About 20 minutes | 10 to 20 minutes |
 | Recommended meal (authored) | Dinner: black bean and sweet potato chili | Lunch: chickpea and quinoa bowl | Dinner: salmon, rice and roasted vegetables | Breakfast: overnight oats with berries |
 
-Diet, cooking time and meals aren't in MCPHASES, so they're authored design choices, not data.
+Diet, cooking time and meals aren't in mcPHASES, so they're authored design choices, not data. A person with data in both 2022 and 2024 can be in two segments.
 
 ### Maya: full coverage
 Rich 2022-style data: CGM, diary and a provisional LH peak. Tide can show an estimated phase, a single predicted date, wearable trends and glucose context. Even here, the phase is called an estimate.
@@ -78,9 +80,19 @@ Cycles that vary a lot, or have no qualifying LH peak. Tide doesn't label a phas
 ### Sophie: no usable history
 No cycle boundaries could be found. Tide shows onboarding, explains how estimates work, asks for a period date, and gives general guidance only. Insights say there isn't enough data yet.
 
+## The personas in the app
+
+`make app` opens as Maya, and Settings switches to Nina, Alex or Sophie. [`src/mealguide/app/personas.py`](src/mealguide/app/personas.py) reads `personas.json`, so if the file is rebuilt, the app follows.
+
+- **Taken from the file as it is:** names, cycle lengths and period dates, devices, today's readings and energy, the last two weeks of sleep, the week's check-ins, diet, allergies and cooking time.
+- **Made up around those numbers, with a fixed seed:** earlier days, which the app needs to say what's usual for someone and to make a forecast.
+- **Worked out by the app:** the phase, tomorrow's forecast, the "above your usual" notes and the meals. The meals, tips and notes written in `personas.json` aren't shown.
+- The app calls the real date "today", where the prototype's is always December 16.
+- The planner has no pescatarian option, so Alex gets vegetarian meals. For Sophie's 10 to 20 minutes it uses 20.
+
 ## Rules all personas follow
 
-1. Synthetic and labeled: every health reading in the prototype is marked as simulated.
+1. Labeled: every health reading in the prototype is marked as simulated, because no reading belongs to a real person.
 2. No zeros for missing data: null means not available.
 3. No precise predictions without enough information: variable cycles get a window, no history gets no prediction.
 4. Phases are estimates, with an explanation of what they're based on.

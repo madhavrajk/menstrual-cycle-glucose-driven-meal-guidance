@@ -4,9 +4,12 @@ export let view = null;   // today: cycle, risks, readings, history
 export let plans = {};    // checked meals for "today" (planned last night) and "tomorrow"
 export let store = null;
 
-const fresh = () => ({
-  onboarded: false, person: info.default_person, day: info.default_day, cgm: true, watch: true,
-  gap: false, period: null, mode: "rule", profile: { ...info.default_profile }, checkIns: {},
+const find = (person) => info.wearers.find((w) => w.id === person);
+/** The person on screen: Maya, Nina, Alex or Sophie, from personas.json. */
+export const me = () => find(store.person);
+const fresh = (w = find(info.default_person)) => ({
+  onboarded: false, person: w.id, day: w.last_day, cgm: w.cgm, watch: w.watch,
+  gap: false, period: null, mode: "rule", profile: { ...w.profile }, checkIns: {},
   swaps: {}, saved: {}, cart: { recipes: {}, checked: {}, removed: {}, extra: [] }, diary: {},
   notes: { checkin: true, plan: true, period: true, weekly: true, meals: false },
   perms: { cycle: true, sleep: true, hr: true, temp: true, glucose: true },
@@ -42,7 +45,7 @@ export async function refresh() {
   const now = { person: store.person, day: store.day, cgm: hasGlucose(), watch: store.watch,
     period: store.period, scores: store.checkIns[dayKey()] ?? null };
   const planned = { profile: store.profile, mode: store.mode };
-  const first = info.wearers.find((w) => w.id === store.person).first_day;
+  const first = me().first_day;
   const [today, tomorrow, tonight] = await Promise.all([
     ask("/api/today", now), ask("/api/plan", { ...now, ...planned }),
     store.day > first ? ask("/api/plan", { ...now, ...planned, day: store.day - 1, scores: null, period: null }) : null,
@@ -52,10 +55,17 @@ export async function refresh() {
   save();
 }
 
-/** Show a different simulated person or day. Their check-ins and meals aren't carried over. */
-export async function look(person, day) {
-  const w = info.wearers.find((x) => x.id === person);
-  save({ person, day: Math.min(w.last_day, Math.max(w.first_day, day)), swaps: {}, diary: {}, period: null });
+/** Show a different person, starting from their own devices and food preferences. */
+export async function become(person) {
+  if (person === store.person) return;
+  save({ ...fresh(find(person)), onboarded: true, mode: store.mode, checkIns: store.checkIns });
+  await refresh();
+}
+
+/** Show another day of this person's data. Meals aren't carried over. */
+export async function look(day) {
+  const w = me();
+  save({ day: Math.min(w.last_day, Math.max(w.first_day, day)), swaps: {}, diary: {}, period: null });
   await refresh();
 }
 

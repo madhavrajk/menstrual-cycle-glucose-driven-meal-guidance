@@ -26,7 +26,7 @@ const links = Object.fromEntries([...Object.keys(SCREENS), "Devices"].map((n) =>
 function draw(arrived = false) {
   const [name, ...rest] = route(), values = SCREENS[name](go, later, ...rest);
   if (!values) return;
-  const next = render(`screens/${name}`, { ...values, lk: links }), had = phone.querySelector("[role=dialog]");
+  const next = render(`screens/${name}`, { ...values, lk: links, me: s.me() }), had = phone.querySelector("[role=dialog]");
   if (arrived || !shown) { phone.replaceChildren(next); shown = next; } else shown = patch(shown, next);
   const dialog = phone.querySelector("[role=dialog]");
   if (dialog && dialog !== had) { opener = document.activeElement; dialog.querySelector(".t3-sheet button, .t3-sheet input")?.focus({ preventScroll: true }); }
